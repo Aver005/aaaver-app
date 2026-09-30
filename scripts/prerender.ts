@@ -5,6 +5,7 @@
  *
  *   dist/index.html      русская версия, `/`
  *   dist/en/index.html   английская, `/en/`
+ *   dist/privacy/…       политика обработки ПДн, `/privacy/` и `/en/privacy/`
  *   dist/shell.html      пустая оболочка с noindex: админка и 404
  *   dist/sitemap.xml     портфолио; демки сервер допишет сам
  *   dist/llms.txt        краткая карта сайта для ИИ-ассистентов
@@ -39,6 +40,7 @@ interface ServerEntry {
     LOCALES: Locale[]
     ORIGIN: string
     PAGES: Record<Locale, PageMeta>
+    PRIVACY: Record<Locale, PageMeta>
     SITE: { github: string; telegram: string; email: string }
 }
 
@@ -47,7 +49,7 @@ const DIST = join(ROOT, 'dist')
 const SSR = join(ROOT, 'dist-ssr')
 
 const entry = (await import(join(SSR, 'entry-server.js'))) as ServerEntry
-const { LOCALES, ORIGIN, PAGES, SITE } = entry
+const { LOCALES, ORIGIN, PAGES, PRIVACY, SITE } = entry
 
 const template = await Bun.file(join(DIST, 'index.html')).text()
 if (!template.includes('<div id="root"></div>')) {
@@ -111,21 +113,23 @@ function jsonLd(locale: Locale): string {
     return JSON.stringify(graph).replace(/</g, '\\u003c')
 }
 
-function head(locale: Locale): string {
-    const page = PAGES[locale]
+/** Главная идёт как профиль с JSON-LD, прочие страницы — как обычные */
+function head(pages: Record<Locale, PageMeta>, locale: Locale): string {
+    const page = pages[locale]
+    const isHome = pages === PAGES
     const url = ORIGIN + page.path
     const alternates = LOCALES.map(
-        (l) => `<link rel="alternate" hreflang="${l}" href="${ORIGIN}${PAGES[l].path}" />`,
+        (l) => `<link rel="alternate" hreflang="${l}" href="${ORIGIN}${pages[l].path}" />`,
     )
     const ogAlternates = LOCALES.filter((l) => l !== locale).map(
-        (l) => `<meta property="og:locale:alternate" content="${PAGES[l].ogLocale}" />`,
+        (l) => `<meta property="og:locale:alternate" content="${pages[l].ogLocale}" />`,
     )
 
     return [
         `<link rel="canonical" href="${url}" />`,
         ...alternates,
-        `<link rel="alternate" hreflang="x-default" href="${ORIGIN}${PAGES.ru.path}" />`,
-        '<meta property="og:type" content="profile" />',
+        `<link rel="alternate" hreflang="x-default" href="${ORIGIN}${pages.ru.path}" />`,
+        `<meta property="og:type" content="${isHome ? 'profile' : 'website'}" />`,
         '<meta property="og:site_name" content="aaaver.ru" />',
         `<meta property="og:url" content="${url}" />`,
         `<meta property="og:title" content="${escapeHtml(page.title)}" />`,
@@ -134,14 +138,14 @@ function head(locale: Locale): string {
         `<meta property="og:locale" content="${page.ogLocale}" />`,
         ...ogAlternates,
         '<meta name="twitter:card" content="summary" />',
-        `<script type="application/ld+json">${jsonLd(locale)}</script>`,
+        ...(isHome ? [`<script type="application/ld+json">${jsonLd(locale)}</script>`] : []),
     ]
         .map((line) => `    ${line}`)
         .join('\n')
 }
 
-function page(locale: Locale): string {
-    const meta = PAGES[locale]
+function page(pages: Record<Locale, PageMeta>, locale: Locale): string {
+    const meta = pages[locale]
     const markup = entry.render(meta.path)
 
     return template
@@ -151,24 +155,26 @@ function page(locale: Locale): string {
             /<meta name="description" content="[^"]*" \/>/,
             `<meta name="description" content="${escapeHtml(meta.description)}" />`,
         )
-        .replace(/\s*<\/head>/, `\n${head(locale)}\n  </head>`)
+        .replace(/\s*<\/head>/, `\n${head(pages, locale)}\n  </head>`)
         .replace('<div id="root"></div>', `<div id="root" data-route="${meta.path}">${markup}</div>`)
 }
 
 function sitemap(): string {
-    const urls = LOCALES.map((locale) => {
-        const links = LOCALES.map(
-            (l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${ORIGIN}${PAGES[l].path}"/>`,
-        )
-        return [
-            '  <url>',
-            `    <loc>${ORIGIN}${PAGES[locale].path}</loc>`,
-            `    <lastmod>${today}</lastmod>`,
-            ...links,
-            `    <xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}${PAGES.ru.path}"/>`,
-            '  </url>',
-        ].join('\n')
-    })
+    const urls = [PAGES, PRIVACY].flatMap((pages) =>
+        LOCALES.map((locale) => {
+            const links = LOCALES.map(
+                (l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${ORIGIN}${pages[l].path}"/>`,
+            )
+            return [
+                '  <url>',
+                `    <loc>${ORIGIN}${pages[locale].path}</loc>`,
+                `    <lastmod>${today}</lastmod>`,
+                ...links,
+                `    <xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}${pages.ru.path}"/>`,
+                '  </url>',
+            ].join('\n')
+        }),
+    )
 
     return [
         '<?xml version="1.0" encoding="UTF-8"?>',
@@ -228,8 +234,10 @@ await write(
     'shell.html',
     template.replace(/\s*<\/head>/, '\n    <meta name="robots" content="noindex" />\n  </head>'),
 )
-for (const locale of LOCALES) {
-    await write(join(PAGES[locale].path.slice(1), 'index.html'), page(locale))
+for (const pages of [PAGES, PRIVACY]) {
+    for (const locale of LOCALES) {
+        await write(join(pages[locale].path.slice(1), 'index.html'), page(pages, locale))
+    }
 }
 await write('sitemap.xml', sitemap())
 await write('llms.txt', llms())

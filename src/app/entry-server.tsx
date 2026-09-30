@@ -3,7 +3,7 @@ import { renderToString } from 'react-dom/server'
 import { StaticRouter } from 'react-router'
 import { App } from './App'
 import { dictionaries, type Locale } from '@/shared/i18n'
-import { LOCALES, ORIGIN, PAGES } from '@/shared/config/seo'
+import { LOCALES, ORIGIN, PAGES, PRIVACY } from '@/shared/config/seo'
 import { SITE } from '@/shared/config/site'
 import { PROJECTS, SIBLINGS } from '@/entities/project'
 import { JOBS } from '@/entities/experience'
@@ -20,7 +20,7 @@ export function render(pathname: string): string {
     )
 }
 
-export { LOCALES, ORIGIN, PAGES, SITE }
+export { LOCALES, ORIGIN, PAGES, PRIVACY, SITE }
 
 /** Контент для JSON-LD и llms.txt — ровно то, что видно на странице */
 export function content(locale: Locale) {

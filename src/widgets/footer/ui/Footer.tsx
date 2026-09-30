@@ -1,10 +1,11 @@
 import { ArrowUp } from 'lucide-react'
+import { PRIVACY } from '@/shared/config/seo'
 import { useI18n } from '@/shared/i18n'
 
 const REPO_URL = 'https://github.com/Aver005/aaaver-app'
 
 export function Footer() {
-    const { t } = useI18n()
+    const { locale, t } = useI18n()
 
     return (
         <footer className="mt-28 border-t hairline sm:mt-40">
@@ -22,6 +23,13 @@ export function Footer() {
                         className="underline decoration-paper-faint/40 underline-offset-4 transition-colors hover:text-ember"
                     >
                         {t.footer.source}
+                    </a>
+                    {' · '}
+                    <a
+                        href={PRIVACY[locale].path}
+                        className="underline decoration-paper-faint/40 underline-offset-4 transition-colors hover:text-ember"
+                    >
+                        {t.footer.privacy}
                     </a>
                 </span>
                 <a

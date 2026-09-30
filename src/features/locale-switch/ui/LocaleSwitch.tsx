@@ -1,13 +1,13 @@
 import { Link, useLocation } from 'react-router'
 import { useI18n } from '@/shared/i18n'
-import { PAGES } from '@/shared/config/seo'
+import { pagesForPath } from '@/shared/config/seo'
 import { cn } from '@/shared/lib/cn'
 
 /** Настоящая ссылка на другую языковую версию: её видят поисковики, работает средняя кнопка */
 export function LocaleSwitch({ className }: { className?: string }) {
     const { locale, t } = useI18n()
-    const { hash } = useLocation()
-    const target = PAGES[locale === 'ru' ? 'en' : 'ru']
+    const { pathname, hash } = useLocation()
+    const target = pagesForPath(pathname)[locale === 'ru' ? 'en' : 'ru']
 
     return (
         <Link

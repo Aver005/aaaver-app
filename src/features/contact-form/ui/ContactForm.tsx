@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { CheckCheckIcon, FileText, ShieldCheck, X } from 'lucide-react'
+import { CheckCheckIcon, FileText, Scale, ShieldCheck, X } from 'lucide-react'
+import { PRIVACY } from '@/shared/config/seo'
 import { useI18n } from '@/shared/i18n'
 import { cn } from '@/shared/lib/cn'
 import { useContactForm, type FormError } from '../model/useContactForm'
@@ -10,7 +11,7 @@ const inputClass =
     'w-full border-b hairline bg-transparent py-3 text-paper placeholder:text-paper-faint focus:border-ember focus:outline-none transition-colors duration-300'
 
 export function ContactForm() {
-    const { t } = useI18n()
+    const { locale, t } = useI18n()
     const { fields, setField, status, error, isValid, arm, submit } = useContactForm()
     const [resetSignal, setResetSignal] = useState(0)
     const [isConsentOpen, setIsConsentOpen] = useState(false)
@@ -146,14 +147,26 @@ export function ContactForm() {
                         <span className="text-sm leading-relaxed text-paper-dim/90">{t.contact.consentLabel}</span>
                     </label>
 
-                    <button
-                        type="button"
-                        onClick={() => setIsConsentOpen(true)}
-                        className="inline-flex items-center gap-1.5 self-start font-mono text-[10px] uppercase tracking-[0.18em] text-paper-faint transition-colors hover:text-paper"
-                    >
-                        <FileText size={14} />
-                        {t.contact.consentOpen}
-                    </button>
+                    <div className="flex shrink-0 flex-col gap-2 sm:items-end">
+                        <button
+                            type="button"
+                            onClick={() => setIsConsentOpen(true)}
+                            className="inline-flex items-center gap-1.5 self-start font-mono text-[10px] uppercase tracking-[0.18em] text-paper-faint transition-colors hover:text-paper sm:self-end"
+                        >
+                            <FileText size={14} />
+                            {t.contact.consentOpen}
+                        </button>
+                        {/* обычная ссылка в DOM: политика должна быть доступна на странице с формой */}
+                        <a
+                            href={PRIVACY[locale].path}
+                            target="_blank"
+                            rel="noopener"
+                            className="inline-flex items-center gap-1.5 self-start font-mono text-[10px] uppercase tracking-[0.18em] text-paper-faint transition-colors hover:text-paper sm:self-end"
+                        >
+                            <Scale size={14} />
+                            {t.contact.policyLink}
+                        </a>
+                    </div>
                 </div>
 
                 <div className="mt-2 min-h-5">
