@@ -31,8 +31,10 @@ export function Thread({ curled = false }: { curled?: boolean }) {
         const line = viewport * (0.62 + 0.4 * clamp01(1 - rest / viewport))
 
         for (const s of segments.current) {
+            // у отрезка высота без учёта scaleY: видимая меняется от нашего же сжатия, и нить дёргалась
             const rect = s.el.getBoundingClientRect()
-            const p = clamp01((line - rect.top) / rect.height)
+            const height = s.path ? rect.height : (s.el as HTMLElement).offsetHeight
+            const p = clamp01((line - rect.top) / height)
             if (p === s.last) continue
             s.last = p
             if (s.path) s.path.style.strokeDashoffset = String(s.reverse ? p - 1 : 1 - p)
