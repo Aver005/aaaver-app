@@ -1,103 +1,121 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react'
-import { Menu, X } from 'lucide-react'
 import { LocaleSwitch } from '@/features/locale-switch'
 import { useI18n } from '@/shared/i18n'
 import { cn } from '@/shared/lib/cn'
+import { useScrollFrame } from '@/shared/lib/scroll'
+import { Coil, CurlIcon } from '@/shared/ui'
 
-const SECTIONS = ['about', 'experience', 'projects', 'opensource', 'stack', 'contact'] as const
+const SECTIONS = ['projects', 'path', 'code', 'contact'] as const
+type SectionId = (typeof SECTIONS)[number]
 
+/** Капсула сверху: белеет над чёрными секциями, активный раздел подчёркнут волной */
 export function Navbar() {
     const { t } = useI18n()
-    const [scrolled, setScrolled] = useState(false)
     const [open, setOpen] = useState(false)
-    const { scrollY } = useScroll()
+    const [current, setCurrent] = useState<SectionId | null>(null)
+    const [inverted, setInverted] = useState(false)
 
-    useMotionValueEvent(scrollY, 'change', (v) => setScrolled(v > 32))
+    useScrollFrame((viewport) => {
+        let dark = false
+        for (const el of document.querySelectorAll('[data-dark]')) {
+            const r = el.getBoundingClientRect()
+            if (r.top <= 40 && r.bottom > 40) dark = true
+        }
+        setInverted(dark)
 
-    // блокируем прокрутку под мобильным меню
+        let active: SectionId | null = null
+        for (const id of SECTIONS) {
+            const el = document.getElementById(id)
+            if (el && el.getBoundingClientRect().top <= viewport * 0.45) active = id
+        }
+        setCurrent(active)
+    })
+
     useEffect(() => {
-        document.body.style.overflow = open ? 'hidden' : ''
+        if (!open) return
+        const close = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+        document.body.style.overflow = 'hidden'
+        addEventListener('keydown', close)
         return () => {
             document.body.style.overflow = ''
+            removeEventListener('keydown', close)
         }
     }, [open])
+
+    const links = (onClick?: () => void) =>
+        SECTIONS.map((id) => (
+            <a
+                key={id}
+                href={`#${id}`}
+                onClick={onClick}
+                aria-current={id === current ? 'true' : undefined}
+                className="py-2 opacity-70 hover:opacity-100 aria-[current]:opacity-100 aria-[current]:wave aria-[current]:underline-offset-[6px]"
+            >
+                {t.nav[id]}
+            </a>
+        ))
 
     return (
         <>
             <header
                 className={cn(
-                    'fixed inset-x-0 top-0 z-50 transition-all duration-500',
-                    scrolled ? 'border-b hairline bg-ink/80 backdrop-blur-md' : 'bg-transparent',
+                    'fixed inset-x-3 top-3.5 z-30 mx-auto flex items-center justify-between gap-[clamp(14px,2vw,26px)] rounded-full border border-[rgb(128_128_128/.45)] bg-(--cb) py-1.5 pr-1.5 pl-4 text-[13px] leading-none whitespace-nowrap text-(--cf) min-[900px]:w-max',
+                    inverted ? '[--cb:#fff] [--cf:#0a0a0a]' : '[--cb:#0a0a0a] [--cf:#fff]',
                 )}
             >
-                <nav className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-5 sm:px-8">
-                    <a
-                        href="#top"
-                        className="font-mono text-sm font-medium tracking-[0.18em] text-paper"
-                        onClick={() => setOpen(false)}
-                    >
-                        aaaver<span className="text-ember">.ru</span>
-                    </a>
-
-                    <div className="hidden items-center gap-8 md:flex">
-                        {SECTIONS.map((id, i) => (
-                            <a
-                                key={id}
-                                href={`#${id}`}
-                                className="group font-mono text-xs uppercase tracking-[0.18em] text-paper-dim transition-colors hover:text-paper"
-                            >
-                                <span className="mr-1.5 text-ember/60 transition-colors group-hover:text-ember">
-                                    0{i + 1}
-                                </span>
-                                {t.nav[id]}
-                            </a>
-                        ))}
-                        <LocaleSwitch />
-                    </div>
-
-                    <div className="flex items-center gap-5 md:hidden">
-                        <LocaleSwitch />
-                        <button
-                            type="button"
-                            aria-label={open ? t.nav.menuClose : t.nav.menuOpen}
-                            aria-expanded={open}
-                            onClick={() => setOpen((v) => !v)}
-                            className="cursor-pointer text-paper"
-                        >
-                            {open ? <X size={22} /> : <Menu size={22} />}
-                        </button>
-                    </div>
+                <a href="#top" aria-label={t.nav.home} className="flex items-center gap-1.75 text-sm font-medium">
+                    <CurlIcon className="text-[17px]" />
+                    <span>aaaver</span>
+                </a>
+                <nav aria-label={t.nav.sections} className="hidden gap-[clamp(14px,1.8vw,26px)] min-[900px]:flex">
+                    {links()}
                 </nav>
+                <div className="flex items-center gap-1.5">
+                    <LocaleSwitch />
+                    <button
+                        type="button"
+                        onClick={() => setOpen(true)}
+                        aria-label={t.nav.menuOpen}
+                        aria-expanded={open}
+                        aria-controls="menu"
+                        className="cursor-pointer rounded-full bg-(--cf) px-3.5 py-2.25 text-xs text-(--cb) min-[900px]:hidden"
+                    >
+                        {t.nav.menu}
+                    </button>
+                </div>
             </header>
 
-            <AnimatePresence>
-                {open && (
-                    <motion.div
-                        key="mobile-menu"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.25 }}
-                        className="fixed inset-0 z-40 flex flex-col justify-center bg-ink/95 px-8 backdrop-blur-lg md:hidden"
-                    >
-                        {SECTIONS.map((id, i) => (
-                            <motion.a
-                                key={id}
-                                href={`#${id}`}
-                                onClick={() => setOpen(false)}
-                                initial={{ opacity: 0, x: -24 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                transition={{ delay: 0.06 * i + 0.1, duration: 0.4 }}
-                                className="border-b hairline py-5 font-display text-2xl font-semibold uppercase tracking-tight text-paper active:text-ember"
-                            >
-                                <span className="mr-4 font-mono text-sm text-ember">0{i + 1}</span>
-                                {t.nav[id]}
-                            </motion.a>
-                        ))}
-                    </motion.div>
+            <div
+                id="menu"
+                aria-hidden={!open}
+                inert={!open}
+                className={cn(
+                    'fixed inset-0 z-40 flex flex-col bg-[#0a0a0a] px-(--pad) pt-5 pb-8 text-white transition-[opacity,visibility] duration-200 ease-linear',
+                    open ? 'visible opacity-100' : 'invisible opacity-0',
                 )}
-            </AnimatePresence>
+            >
+                <div className="flex items-center justify-between">
+                    <span className="flex items-center gap-1.75 text-sm font-medium">
+                        <CurlIcon className="text-[17px]" />
+                        aaaver
+                    </span>
+                    <button
+                        type="button"
+                        onClick={() => setOpen(false)}
+                        aria-label={t.nav.menuClose}
+                        className="cursor-pointer rounded-full bg-white px-3.5 py-2.25 text-xs text-[#0a0a0a]"
+                    >
+                        {t.nav.close}
+                    </button>
+                </div>
+                <nav
+                    aria-label={t.nav.sections}
+                    className="my-auto grid gap-1.5 text-[clamp(2.4rem,12vw,4rem)] leading-[1.15] font-[250]"
+                >
+                    {links(() => setOpen(false))}
+                    <Coil className="mt-7 opacity-50" />
+                </nav>
+            </div>
         </>
     )
 }

@@ -1,85 +1,35 @@
 import { useI18n } from '@/shared/i18n'
-import { cn } from '@/shared/lib/cn'
-import { Section, Reveal } from '@/shared/ui'
-import { PROJECTS, SIBLINGS, ProjectCard, SiblingCard, type SiblingPair } from '@/entities/project'
+import { Coil } from '@/shared/ui'
+import { PROJECTS, SIBLINGS, ProjectCard } from '@/entities/project'
 import { useLiveSites } from '../model/useLiveSites'
-
-/** Индекс, с которого начинается SiblingPair в общем списке */
-const SIBLING_INDEX = 1
-type ProjectListItem = (typeof PROJECTS)[number] | SiblingPair
 
 export function Projects() {
     const { t } = useI18n()
     const liveSites = useLiveSites()
 
-    const items: ProjectListItem[] = [
-        ...PROJECTS.slice(0, SIBLING_INDEX),
-        SIBLINGS,
-        ...PROJECTS.slice(SIBLING_INDEX),
-    ]
-
-    let displayIndex = 0
-    const entries = items.map((item) => {
-        const index = displayIndex
-        displayIndex += 'brothers' in item ? 2 : 1
-
-        return { item, index }
-    })
-
     return (
-        <Section
-            id="projects"
-            index="03"
-            title={t.projects.title}
-            subtitle={t.projects.subtitle}
-            className="overflow-hidden"
-        >
-            <div className="relative">
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute left-0 top-6 hidden h-[calc(100%-3rem)] w-px bg-linear-to-b from-transparent via-paper-faint/12 to-transparent lg:block"
-                />
-
-                <div className="relative flex flex-col">
-                    {entries.map(({ item, index }, i) => {
-                        const isSibling = 'brothers' in item
-
-                        // Каждый блок — самостоятельный редакционный юнит без внешней
-                        // панели-обёртки: ритм задают только вертикальные отступы, а
-                        // обычные карточки слегка смещаются в шахматном порядке.
-                        const shellClassName = cn(
-                            'relative',
-                            i > 0 && (isSibling ? 'mt-20 sm:mt-24 lg:mt-28' : 'mt-24 sm:mt-28 lg:mt-32'),
-                            !isSibling && (i % 2 === 0 ? 'lg:pl-8' : 'lg:pr-8'),
-                        )
-
-                        if (isSibling) {
-                            return (
-                                <Reveal
-                                    key={`sibling-${index}`}
-                                    delay={0.08 + i * 0.06}
-                                    className={shellClassName}
-                                >
-                                    <SiblingCard pair={item} index={index} liveSites={liveSites} />
-                                </Reveal>
-                            )
-                        }
-
-                        const project = item
-
-                        return (
-                            <Reveal key={project.id} delay={0.08 + i * 0.06} className={shellClassName}>
-                                <ProjectCard
-                                    project={project}
-                                    index={index}
-                                    reversed={i % 2 === 1}
-                                    liveSites={liveSites}
-                                />
-                            </Reveal>
-                        )
-                    })}
+        <section id="projects" className="tone py-[clamp(88px,13vh,168px)]">
+            <div className="wrap">
+                <h2 className="text-[clamp(2.5rem,6.4vw,5.5rem)] leading-none font-[250] tracking-[-0.04em]">
+                    {t.projects.title}
+                </h2>
+                <p className="mt-4.5 max-w-[34em] text-[15px] text-balance text-mut min-[900px]:text-base">
+                    {t.projects.subtitle}
+                </p>
+                <div className="mt-[clamp(48px,8vh,96px)] grid gap-x-8 gap-y-14 min-[760px]:grid-cols-2 min-[760px]:gap-x-10 min-[760px]:gap-y-18">
+                    {PROJECTS.map((project) => (
+                        <ProjectCard key={project.id} project={project} liveSites={liveSites} />
+                    ))}
+                    <p className="lab -mb-7 flex items-center gap-4 min-[760px]:col-span-full">
+                        <span>{t.projects.pair}</span>
+                        <Coil className="min-w-8 flex-1" />
+                        <span>{t.projects.pairNote}</span>
+                    </p>
+                    {SIBLINGS.brothers.map((project) => (
+                        <ProjectCard key={project.id} project={project} liveSites={liveSites} />
+                    ))}
                 </div>
             </div>
-        </Section>
+        </section>
     )
 }

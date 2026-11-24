@@ -1,31 +1,33 @@
 import { Link, useLocation } from 'react-router'
-import { useI18n } from '@/shared/i18n'
-import { pagesForPath } from '@/shared/config/seo'
+import { useI18n, type Locale } from '@/shared/i18n'
+import { LOCALES, pagesForPath } from '@/shared/config/seo'
 import { cn } from '@/shared/lib/cn'
 
-/** Настоящая ссылка на другую языковую версию: её видят поисковики, работает средняя кнопка */
+/** Настоящие ссылки на обе языковые версии: их видят поисковики, работает средняя кнопка */
 export function LocaleSwitch({ className }: { className?: string }) {
     const { locale, t } = useI18n()
     const { pathname, hash } = useLocation()
-    const target = pagesForPath(pathname)[locale === 'ru' ? 'en' : 'ru']
+    const pages = pagesForPath(pathname)
 
     return (
-        <Link
-            to={{ pathname: target.path, hash }}
-            hrefLang={locale === 'ru' ? 'en' : 'ru'}
-            aria-label={t.nav.localeSwitch}
-            className={cn(
-                'group flex cursor-pointer items-center gap-1.5 font-mono text-xs uppercase tracking-[0.2em]',
-                className,
-            )}
+        <div
+            role="group"
+            aria-label={t.nav.language}
+            className={cn('flex rounded-full border border-current/40 p-0.75', className)}
         >
-            <span className={locale === 'ru' ? 'text-ember' : 'text-paper-faint group-hover:text-paper-dim'}>
-                ру
-            </span>
-            <span className="text-paper-faint">/</span>
-            <span className={locale === 'en' ? 'text-ember' : 'text-paper-faint group-hover:text-paper-dim'}>
-                en
-            </span>
-        </Link>
+            {LOCALES.map((target: Locale) => (
+                <Link
+                    key={target}
+                    to={{ pathname: pages[target].path, hash }}
+                    hrefLang={target}
+                    lang={target}
+                    aria-current={target === locale ? 'true' : undefined}
+                    aria-label={target === locale ? undefined : t.nav.localeSwitch}
+                    className="rounded-full px-2.5 py-1.5 text-xs uppercase aria-[current]:bg-(--cf) aria-[current]:text-(--cb)"
+                >
+                    {target}
+                </Link>
+            ))}
+        </div>
     )
 }

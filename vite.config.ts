@@ -43,7 +43,6 @@ export default defineConfig(({ isSsrBuild }) => ({
                 : {
                       manualChunks: {
                           react: ['react', 'react-dom'],
-                          motion: ['motion'],
                       },
                   },
         },

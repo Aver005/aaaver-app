@@ -1,5 +1,4 @@
 import { lazy, Suspense, useEffect } from 'react'
-import { MotionConfig } from 'motion/react'
 import { Route, Routes, useLocation } from 'react-router'
 import { I18nProvider, type Locale } from '@/shared/i18n'
 import { ORIGIN, isPrivacyPath, localeFromPath, pagesForPath, type PageMeta } from '@/shared/config/seo'
@@ -56,19 +55,15 @@ function Portfolio() {
 
     return (
         <I18nProvider locale={locale}>
-            <MotionConfig reducedMotion="user">
-                <div className="grain relative min-h-svh">
-                    {isPrivacy ? (
-                        <PrivacyPage />
-                    ) : (
-                        <>
-                            <Navbar />
-                            <HomePage />
-                        </>
-                    )}
-                    <Footer />
-                </div>
-            </MotionConfig>
+            {isPrivacy ? (
+                <PrivacyPage />
+            ) : (
+                <>
+                    <Navbar />
+                    <HomePage />
+                </>
+            )}
+            <Footer />
         </I18nProvider>
     )
 }

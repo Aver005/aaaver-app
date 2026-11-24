@@ -1,56 +1,47 @@
-import { ArrowUpRight, Github, Mail, Send } from 'lucide-react'
 import { ContactForm } from '@/features/contact-form'
-import { Section, Reveal } from '@/shared/ui'
 import { useI18n } from '@/shared/i18n'
 import { SITE } from '@/shared/config/site'
+import { Thread } from '@/shared/ui'
 
 const CHANNELS = [
-    { id: 'telegram', icon: Send, label: SITE.telegramHandle, href: SITE.telegram },
-    { id: 'email', icon: Mail, label: SITE.email, href: `mailto:${SITE.email}` },
-    { id: 'github', icon: Github, label: 'github.com/Aver005', href: SITE.github },
+    { id: 'telegram', label: `Telegram ~ ${SITE.telegramHandle}`, href: SITE.telegram },
+    { id: 'email', label: SITE.email, href: `mailto:${SITE.email}` },
+    { id: 'github', label: 'GitHub ~ Aver005', href: SITE.github },
 ] as const
 
+/** Нить слева спускается к форме и завивается в локон под ней */
 export function Contact() {
     const { t } = useI18n()
 
     return (
-        <Section id="contact" index="06" title={t.contact.title} subtitle={t.contact.subtitle}>
-            <div className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-10">
-                <div className="lg:col-span-5">
-                    <Reveal>
-                        <h3 className="font-mono text-[11px] uppercase tracking-[0.24em] text-paper-faint">
-                            {t.contact.channelsLabel}
-                        </h3>
-                        <ul className="mt-2">
-                            {CHANNELS.map(({ id, icon: Icon, label, href }) => (
-                                <li key={id}>
-                                    <a
-                                        href={href}
-                                        target={id === 'email' ? undefined : '_blank'}
-                                        rel="noopener noreferrer"
-                                        className="group flex items-center justify-between border-b hairline py-4.5 transition-colors hover:border-ember/50"
-                                    >
-                                        <span className="flex items-center gap-3.5 font-mono text-sm text-paper-dim transition-colors group-hover:text-paper">
-                                            <Icon size={16} className="text-ember" />
-                                            {label}
-                                        </span>
-                                        <ArrowUpRight
-                                            size={15}
-                                            className="text-paper-faint transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ember"
-                                        />
-                                    </a>
-                                </li>
+        <section id="contact" className="tone">
+            <div className="wrap threaded">
+                <Thread curled />
+                <div className="threaded-body pb-37.5">
+                    <h2 className="text-[clamp(2.5rem,6.4vw,5.5rem)] leading-none font-[250] tracking-[-0.04em]">
+                        {t.contact.title}
+                    </h2>
+                    <p className="mt-4.5 max-w-[34em] text-[15px] text-balance text-mut min-[900px]:text-base">
+                        {t.contact.subtitle}
+                    </p>
+                    <div className="mt-[clamp(56px,9vh,104px)] grid gap-14 min-[900px]:grid-cols-[.8fr_1fr] min-[900px]:gap-22">
+                        <div className="grid content-start gap-2.5 text-[17px]">
+                            <p className="lab">{t.contact.channelsLabel}</p>
+                            {CHANNELS.map(({ id, label, href }) => (
+                                <a
+                                    key={id}
+                                    href={href}
+                                    className="w-max max-w-full hover:wave focus-visible:wave"
+                                    {...(id !== 'email' && { target: '_blank', rel: 'noopener noreferrer' })}
+                                >
+                                    {label}
+                                </a>
                             ))}
-                        </ul>
-                    </Reveal>
-                </div>
-
-                <div className="relative lg:col-span-7">
-                    <Reveal delay={0.12}>
+                        </div>
                         <ContactForm />
-                    </Reveal>
+                    </div>
                 </div>
             </div>
-        </Section>
+        </section>
     )
 }

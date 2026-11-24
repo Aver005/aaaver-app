@@ -7,7 +7,10 @@ export interface Project {
     image: string
     /** Все изображения галереи; первый элемент — акцентное изображение по умолчанию */
     gallery?: string[]
+    /** Полное описание: llms.txt и JSON-LD */
     description: L10n
+    /** Одна фраза для карточки */
+    summary: L10n
     tags: string[]
 }
 

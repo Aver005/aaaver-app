@@ -33,6 +33,3 @@ export const SKILL_GROUPS: SkillGroup[] = [
         items: ['Phaser', 'Unity', 'C#', 'GameMaker', 'PyGame'],
     },
 ]
-
-/** Плоский список для бегущей строки */
-export const SKILL_MARQUEE = SKILL_GROUPS.flatMap((g) => g.items)

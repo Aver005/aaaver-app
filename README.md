@@ -6,7 +6,7 @@
 Сообщения дублируются в базе, так что даже если Telegram лежит — ничего
 не теряется.
 
-Стек: React 19, TypeScript, Vite 7, Tailwind 4, Motion. Бэкенд — чистый
+Стек: React 19, TypeScript, Vite 7, Tailwind 4. Бэкенд — чистый
 `Bun.serve` без единой npm-зависимости; база — Postgres через встроенный
 в Bun клиент, так что зависимостей по-прежнему ноль. Структура
 фронтенда — FSD (`app / pages / widgets / features / entities / shared`).
