@@ -234,13 +234,27 @@ body {
     }
 }
 
-/* холст шире блока на 20% с каждой стороны (MARGIN в HeroHead) */
+/*
+ * Холст шире блока на 20% с каждой стороны (MARGIN в HeroHead). Низ растворяется маской: плечи уходят в фон
+ * от 74% до 94% блока, это 67.1% и 81.4% высоты холста.
+ */
 .head canvas {
     position: absolute;
     top: -20%;
     left: -20%;
     width: 140%;
     height: 140%;
+    -webkit-mask-image: linear-gradient(to bottom, #000 67.1%, transparent 81.4%);
+    mask-image: linear-gradient(to bottom, #000 67.1%, transparent 81.4%);
+}
+
+/* без WebGL2 бюст не рисуется: на широком экране остаётся плоский локон */
+.no-gl .head {
+    display: none;
+}
+
+.no-gl .spiral {
+    display: block !important;
 }
 
 .head svg {

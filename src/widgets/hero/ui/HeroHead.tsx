@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { HAIR, INK, LAGS, makeHead, SKIN } from '../model/head'
+import { createRenderer } from '../model/gl'
+import { LAGS, makeHead } from '../model/head'
 
 const DESKTOP = '(min-width: 900px)'
 /** поза покоя: голова повёрнута к имени слева */
@@ -10,11 +11,10 @@ const MARGIN = 0.2
 const PIVOT_Y = -0.55
 /** свет сверху слева спереди; стоит на месте, поэтому при повороте головы грани меняют тон */
 const LIGHT = [-0.5, 0.62, 0.6]
-/** прибавка к глубине по материалу: кожа, кудри, тёмные пластинки, белок глаза, блик */
-const OVER = [0, 0, 0.22, 0.1, 0.34]
 
 /**
- * Низкополигональный бюст на канвасе, только на широких экранах: каждая грань залита одним тоном по свету.
+ * Низкополигональный бюст, только на широких экранах: каждая грань залита одним тоном по свету.
+ * Рисует видеокарта (model/gl.ts); без WebGL2 на широком экране остаётся плоский локон.
  * Голова поворачивается за указателем и при прокрутке, комки кудрей пружинят и затихают; без движения кадров нет.
  * Завиток с макушки уходит волоском в линию первого экрана.
  */
@@ -36,25 +36,18 @@ export function HeroHead() {
         const el = box.current
         const cv = canvas.current
         const hair = strand.current
-        const ctx = cv?.getContext('2d')
-        if (!desktop || !el || !cv || !hair || !ctx) return
+        if (!desktop || !el || !cv || !hair) return
 
         const head = makeHead()
-        const { verts, lag, tris, mat, born, ink } = head
-        const vcount = lag.length
-        const tcount = mat.length
+        const gl = createRenderer(cv, head, LIGHT, PIVOT_Y)
+        const section = el.closest('section')
+        if (!gl) {
+            section?.classList.add('no-gl')
+            return
+        }
         const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-
-        // повёрнутые координаты вершин и их место на экране за кадр
-        const rx = new Float32Array(vcount)
-        const ry = new Float32Array(vcount)
-        const rz = new Float32Array(vcount)
-        const px = new Float32Array(vcount)
-        const py = new Float32Array(vcount)
-        const key = new Float32Array(tcount)
-        const tone = new Float32Array(tcount)
-        const order = new Uint16Array(tcount)
-        const rot = { cy: new Float32Array(LAGS), sy: new Float32Array(LAGS), cp: new Float32Array(LAGS), sp: new Float32Array(LAGS) }
+        // по четыре числа на ступень отставания: cos и sin поворота, cos и sin наклона
+        const rot = new Float32Array(LAGS * 4)
 
         let size = 0
         let ratio = 1
@@ -90,96 +83,22 @@ export function HeroHead() {
                 const w = l / (LAGS - 1)
                 const yaw = s.yawH + (s.yawT - s.yawH) * w
                 const pitch = s.pitchH + (s.pitchT - s.pitchH) * w
-                rot.cy[l] = Math.cos(yaw)
-                rot.sy[l] = Math.sin(yaw)
-                rot.cp[l] = Math.cos(pitch)
-                rot.sp[l] = Math.sin(pitch)
+                rot[l * 4] = Math.cos(yaw)
+                rot[l * 4 + 1] = Math.sin(yaw)
+                rot[l * 4 + 2] = Math.cos(pitch)
+                rot[l * 4 + 3] = Math.sin(pitch)
             }
-            for (let i = 0; i < vcount; i++) {
-                const l = lag[i]
-                const j = i * 3
-                const x1 = verts[j] * rot.cy[l] + verts[j + 2] * rot.sy[l]
-                const z1 = -verts[j] * rot.sy[l] + verts[j + 2] * rot.cy[l]
-                const yr = verts[j + 1] - PIVOT_Y
-                const y = yr * rot.cp[l] - z1 * rot.sp[l] + PIVOT_Y
-                const z = yr * rot.sp[l] + z1 * rot.cp[l]
-                const persp = 1 / (1 - z * 0.1)
-                rx[i] = x1
-                ry[i] = y
-                rz[i] = z
-                px[i] = cx + k * x1 * persp
-                py[i] = cy - k * y * persp
-            }
-
-            // грани: тыльные отбрасываем, остальным считаем тон по свету и глубину для порядка рисования
-            let shown = 0
-            for (let t = 0; t < tcount; t++) {
-                if (born[t] > s.grow) continue
-                const a = tris[t * 3]
-                const b = tris[t * 3 + 1]
-                const c = tris[t * 3 + 2]
-                const ux = rx[b] - rx[a]
-                const uy = ry[b] - ry[a]
-                const uz = rz[b] - rz[a]
-                const vx = rx[c] - rx[a]
-                const vy = ry[c] - ry[a]
-                const vz = rz[c] - rz[a]
-                const nx = uy * vz - uz * vy
-                const ny = uz * vx - ux * vz
-                const nz = ux * vy - uy * vx
-                if (nz <= 0) continue
-                const lit = Math.max(0, (nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]) / Math.hypot(nx, ny, nz))
-                tone[t] = lit
-                // пластинки бровей, глаз и рта рисуются поверх лица, а в глазу — слоями: белок, радужка, блик
-                key[t] = (rz[a] + rz[b] + rz[c]) / 3 + OVER[mat[t]]
-                order[shown++] = t
-            }
-            const visible = order.subarray(0, shown).sort((p, q) => key[p] - key[q])
-
-            ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
-            ctx.clearRect(0, 0, side, side)
-            ctx.lineJoin = 'round'
-            ctx.lineWidth = 0.8
-            for (let n = 0; n < shown; n++) {
-                const t = visible[n]
-                const a = tris[t * 3]
-                const b = tris[t * 3 + 1]
-                const c = tris[t * 3 + 2]
-                // кожа от светло-серого в тени до почти белого на свету, кудри тёмные, пластинки чёрные
-                const m = mat[t]
-                const g = m === SKIN ? 158 + 94 * Math.pow(tone[t], 0.9) : m === HAIR ? 26 + 92 * Math.pow(tone[t], 1.4) : m === INK ? 22 : 252
-                // кончик локона темнеет до цвета линии
-                const v = (g + (10 - g) * ink[t]) | 0
-                const color = `rgb(${v},${v},${v})`
-                ctx.beginPath()
-                ctx.moveTo(px[a], py[a])
-                ctx.lineTo(px[b], py[b])
-                ctx.lineTo(px[c], py[c])
-                ctx.closePath()
-                ctx.fillStyle = color
-                // обводка тем же тоном закрывает волосяные щели между соседними гранями
-                ctx.strokeStyle = color
-                ctx.fill()
-                ctx.stroke()
-            }
-
-            // низ растворяется: плечи уходят в фон, а не обрываются
-            const fade = ctx.createLinearGradient(0, M + S * 0.74, 0, M + S * 0.94)
-            fade.addColorStop(0, 'rgba(0,0,0,0)')
-            fade.addColorStop(1, 'rgba(0,0,0,1)')
-            ctx.globalCompositeOperation = 'destination-out'
-            ctx.fillStyle = fade
-            ctx.fillRect(0, M + S * 0.74, side, side)
-            ctx.globalCompositeOperation = 'source-over'
+            gl.draw(rot, s.grow, [cx, cy, k, side])
 
             // волосок: продолжает кончик объёмного локона в ту же сторону, плавно выходит на ось и идёт отвесно вниз
             const l = LAGS - 1
+            const [cyw, syw, cp, sp] = rot.subarray(l * 4, l * 4 + 4)
             const at = (p: number[]) => {
-                const x1 = p[0] * rot.cy[l] + p[2] * rot.sy[l]
-                const z1 = -p[0] * rot.sy[l] + p[2] * rot.cy[l]
+                const x1 = p[0] * cyw + p[2] * syw
+                const z1 = -p[0] * syw + p[2] * cyw
                 const yr = p[1] - PIVOT_Y
-                const persp = 1 / (1 - (yr * rot.sp[l] + z1 * rot.cp[l]) * 0.1)
-                return [cx - M + k * x1 * persp, cy - M - k * (yr * rot.cp[l] - z1 * rot.sp[l] + PIVOT_Y) * persp]
+                const persp = 1 / (1 - (yr * sp + z1 * cp) * 0.1)
+                return [cx - M + k * x1 * persp, cy - M - k * (yr * cp - z1 * sp + PIVOT_Y) * persp]
             }
             const [ax, ay] = at(head.tip)
             const [bx, by] = at(head.tipBack)
@@ -229,6 +148,7 @@ export function HeroHead() {
             ratio = Math.min(devicePixelRatio || 1, 2)
             cv.width = Math.round(size * (1 + 2 * MARGIN) * ratio)
             cv.height = cv.width
+            gl.resize(cv.width, cv.height)
             if (raf) return
             draw()
             kick()
@@ -257,6 +177,7 @@ export function HeroHead() {
             removeEventListener('pointermove', move)
             removeEventListener('scroll', scroll)
             cancelAnimationFrame(raf)
+            gl.dispose()
         }
     }, [desktop])
 
