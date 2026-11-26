@@ -28,8 +28,11 @@ export interface Head {
     mat: Uint8Array
     /** когда грань появляется при первом показе, 0…1 */
     born: Float32Array
-    /** корень завитка на макушке, из которого вниз уходит волосок */
-    sprout: V3
+    /** насколько грань уходит в чёрный: кончик локона темнеет до цвета линии, в которую переходит */
+    ink: Float32Array
+    /** кончик локона и точка чуть раньше на его оси: отсюда и в эту сторону продолжается линия */
+    tip: V3
+    tipBack: V3
 }
 
 /** детерминированный генератор: голова одинакова при каждой загрузке */
@@ -209,13 +212,15 @@ export function makeHead(seed = 11): Head {
         return lag.length - 1
     }
     /** грань с обходом наружу относительно точки `from` */
-    const tri = (a: number, b: number, c: number, material: number, at: number, from: V3) => {
+    const ink: number[] = []
+    const tri = (a: number, b: number, c: number, material: number, at: number, from: V3, dark = 0) => {
         const get = (i: number): V3 => [verts[i * 3], verts[i * 3 + 1], verts[i * 3 + 2]]
         const [pa, pb, pc] = [get(a), get(b), get(c)]
         const out = dot(cross(sub(pb, pa), sub(pc, pa)), sub(pa, from)) >= 0
         tris.push(a, out ? b : c, out ? c : b)
         mat.push(material)
         born.push(at)
+        ink.push(dark)
     }
 
     // голова: вершины по направлениям из центра
@@ -337,12 +342,74 @@ export function makeHead(seed = 11): Head {
         }
     }
 
+    // локон: гранёная пружина висит справа от причёски (её край на 1.7 от центра), к концу сужается в волосок
+    const ease = (t: number) => t * t * (3 - 2 * t)
+    const LEAD = 0.14
+    const FROM: V3 = [1.4, 1, 0.25]
+    const TOP: V3 = [1.95, 0.8, 0.3]
+    /** ось локона: короткий выход из причёски, дальше отвесно вниз */
+    const axis = (t: number): V3 => {
+        if (t >= LEAD) return [TOP[0], TOP[1] - (1.55 * (t - LEAD)) / (1 - LEAD), TOP[2]]
+        const u = ease(t / LEAD)
+        return [FROM[0] + (TOP[0] - FROM[0]) * u, FROM[1] + (TOP[1] - FROM[1]) * u, FROM[2] + (TOP[2] - FROM[2]) * u]
+    }
+    /** линия самой пружины: витки раскрываются на выходе и сходят на нет к кончику */
+    const spring = (t: number): V3 => {
+        const p = axis(t)
+        const fade = t < 0.7 ? 1 : Math.pow(1 - (t - 0.7) / 0.3, 1.2)
+        const r = 0.2 * ease(Math.min(1, t / LEAD)) * fade
+        const turn = Math.PI * 2 * 4.5 * t
+        return [p[0] + r * Math.cos(turn), p[1], p[2] + r * Math.sin(turn)]
+    }
+    // колец и граней в сечении мало нарочно: локон гранёный, как и весь бюст
+    const RINGS = 84
+    const AROUND = 4
+    let frame: V3 = [0, 0, 1]
+    let prev: number[] = []
+    let prevCentre: V3 = spring(0)
+    for (let i = 0; i <= RINGS; i++) {
+        const t = i / RINGS
+        const centre = spring(t)
+        // сечение ставится поперёк самой пружины, а не поперёк оси: иначе трубка сплющивается в ленту
+        const along = norm(sub(spring(Math.min(t + 0.002, 1)), spring(Math.max(t - 0.002, 0))))
+        const lean = dot(frame, along)
+        frame = norm([frame[0] - along[0] * lean, frame[1] - along[1] * lean, frame[2] - along[2] * lean])
+        const other = cross(along, frame)
+        // толщина: прядь у головы, от середины сужается до волоска (около 1.5px на экране)
+        const thick = t < 0.45 ? 0.07 : 0.0055 + 0.0645 * Math.pow(1 - (t - 0.45) / 0.55, 1.6)
+        const level = Math.round((0.45 + 0.55 * t) * (LAGS - 1))
+        const ids = Array.from({ length: AROUND }, (_, j) => {
+            const b = (j / AROUND) * Math.PI * 2
+            return vert(
+                [
+                    centre[0] + thick * (Math.cos(b) * frame[0] + Math.sin(b) * other[0]),
+                    centre[1] + thick * (Math.cos(b) * frame[1] + Math.sin(b) * other[1]),
+                    centre[2] + thick * (Math.cos(b) * frame[2] + Math.sin(b) * other[2]),
+                ],
+                level,
+            )
+        })
+        if (i > 0) {
+            const mid: V3 = [(centre[0] + prevCentre[0]) / 2, (centre[1] + prevCentre[1]) / 2, (centre[2] + prevCentre[2]) / 2]
+            const dark = Math.pow(Math.max(0, (t - 0.45) / 0.55), 1.5)
+            for (let j = 0; j < AROUND; j++) {
+                const n = (j + 1) % AROUND
+                tri(prev[j], prev[n], ids[j], HAIR, 0.45 + 0.5 * t, mid, dark)
+                tri(prev[n], ids[n], ids[j], HAIR, 0.45 + 0.5 * t, mid, dark)
+            }
+        }
+        prev = ids
+        prevCentre = centre
+    }
+
     return {
         verts: Float32Array.from(verts),
         lag: Uint8Array.from(lag),
         tris: Uint16Array.from(tris),
         mat: Uint8Array.from(mat),
         born: Float32Array.from(born),
-        sprout: [0.2, 1.22, 0.08],
+        ink: Float32Array.from(ink),
+        tip: axis(1),
+        tipBack: axis(0.94),
     }
 }

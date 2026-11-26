@@ -40,7 +40,7 @@ export function HeroHead() {
         if (!desktop || !el || !cv || !hair || !ctx) return
 
         const head = makeHead()
-        const { verts, lag, tris, mat, born } = head
+        const { verts, lag, tris, mat, born, ink } = head
         const vcount = lag.length
         const tcount = mat.length
         const still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -148,7 +148,9 @@ export function HeroHead() {
                 // кожа от светло-серого в тени до почти белого на свету, кудри тёмные, пластинки чёрные
                 const m = mat[t]
                 const g = m === SKIN ? 158 + 94 * Math.pow(tone[t], 0.9) : m === HAIR ? 26 + 92 * Math.pow(tone[t], 1.4) : m === INK ? 22 : 252
-                const color = `rgb(${g | 0},${g | 0},${g | 0})`
+                // кончик локона темнеет до цвета линии
+                const v = (g + (10 - g) * ink[t]) | 0
+                const color = `rgb(${v},${v},${v})`
                 ctx.beginPath()
                 ctx.moveTo(px[a], py[a])
                 ctx.lineTo(px[b], py[b])
@@ -170,41 +172,26 @@ export function HeroHead() {
             ctx.fillRect(0, M + S * 0.74, side, side)
             ctx.globalCompositeOperation = 'source-over'
 
-            // волосок: от завитка на макушке петлёй к правому краю и отвесно вниз, в линию первого экрана
-            const l = Math.round((LAGS - 1) * 0.4)
-            const [hx, hy, hz] = head.sprout
-            const x1 = hx * rot.cy[l] + hz * rot.sy[l]
-            const z1 = -hx * rot.sy[l] + hz * rot.cy[l]
-            const yr = hy - PIVOT_Y
-            const persp = 1 / (1 - (yr * rot.sp[l] + z1 * rot.cp[l]) * 0.1)
-            const ax = cx - M + k * x1 * persp
-            const ay = cy - M - k * (yr * rot.cp[l] - z1 * rot.sp[l] + PIVOT_Y) * persp
+            // волосок: продолжает кончик объёмного локона в ту же сторону, плавно выходит на ось и идёт отвесно вниз
+            const l = LAGS - 1
+            const at = (p: number[]) => {
+                const x1 = p[0] * rot.cy[l] + p[2] * rot.sy[l]
+                const z1 = -p[0] * rot.sy[l] + p[2] * rot.cy[l]
+                const yr = p[1] - PIVOT_Y
+                const persp = 1 / (1 - (yr * rot.sp[l] + z1 * rot.cp[l]) * 0.1)
+                return [cx - M + k * x1 * persp, cy - M - k * (yr * rot.cp[l] - z1 * rot.sp[l] + PIVOT_Y) * persp]
+            }
+            const [ax, ay] = at(head.tip)
+            const [bx, by] = at(head.tipBack)
+            const tl = Math.hypot(ax - bx, ay - by) || 1
             const ex = S
-            const ey = S * 0.42
-            const c1x = ax + S * 0.03
-            const c1y = ay - S * 0.2
-            const c2y = ey - S * 0.26
-            let d = ''
-            // дуга от макушки до оси
-            for (let i = 0; i <= 40; i++) {
-                const t = i / 40
-                const m = 1 - t
-                const x = m * m * m * ax + 3 * m * m * t * c1x + 3 * m * t * t * ex + t * t * t * ex
-                const y = m * m * m * ay + 3 * m * m * t * c1y + 3 * m * t * t * c2y + t * t * t * ey
-                d += `${i ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`
-            }
-            // локон: вдоль оси витки пружины, каждый следующий мельче. Радиус до нуля не доходит: локон кончается
-            // на целом витке, где прядь сама возвращается на ось отвесно, поэтому переход в линию без излома
-            const TURNS = 5
-            const span = S * 0.46
-            for (let i = 1; i <= 220; i++) {
-                const u = i / 220
-                const a = Math.PI * 2 * TURNS * u
-                const r = S * 0.042 * (1 - 0.45 * u)
-                d += `L${(ex - r * (1 - Math.cos(a))).toFixed(2)} ${(ey + span * u + r * Math.sin(a)).toFixed(2)}`
-            }
+            const ey = Math.max(ay + S * 0.22, S * 0.8)
+            const reach = (ey - ay) * 0.45
+            const c1x = ax + ((ax - bx) / tl) * reach
+            const c1y = ay + ((ay - by) / tl) * reach
+            const d = `M${bx.toFixed(2)} ${by.toFixed(2)}L${ax.toFixed(2)} ${ay.toFixed(2)}C${c1x.toFixed(2)} ${c1y.toFixed(2)} ${ex} ${(ey - reach).toFixed(2)} ${ex} ${ey.toFixed(2)}`
             hair.setAttribute('d', `${d}V${S}`)
-            hair.style.strokeDashoffset = String(1 - Math.max(0, Math.min(1, (s.grow - 0.3) / 0.7)))
+            hair.style.strokeDashoffset = String(1 - Math.max(0, Math.min(1, (s.grow - 0.85) / 0.15)))
         }
 
         const frame = (now: number) => {

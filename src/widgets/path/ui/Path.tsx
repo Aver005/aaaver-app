@@ -21,13 +21,13 @@ export function Path() {
                         {t.path.subtitle}
                     </p>
 
-                    <ol className="mt-[clamp(56px,9vh,104px)] grid gap-11">
+                    <ol className="mt-[clamp(56px,9vh,104px)] border-b border-hair">
                         {CHRONOLOGY.map((job) => (
                             <li
                                 key={job.id}
-                                className="grid gap-1.5 min-[900px]:grid-cols-[200px_1fr_1.2fr] min-[900px]:items-baseline min-[900px]:gap-x-8"
+                                className="grid gap-1.5 border-t border-hair py-7 min-[900px]:grid-cols-[200px_1fr_1.2fr] min-[900px]:items-center min-[900px]:gap-x-8"
                             >
-                                {/* дата, название и должность на одной базовой линии; узел нити по центру строки даты */}
+                                {/* строки как в таблице: линейка сверху, три колонки по центру строки; узел нити на уровне даты */}
                                 <p className="lab knot relative">
                                     {job.from} — {job.to ?? t.path.present}
                                 </p>

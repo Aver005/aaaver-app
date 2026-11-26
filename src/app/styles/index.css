@@ -219,10 +219,12 @@ body {
 .head {
     display: none;
     position: absolute;
-    top: 88px;
+    /* размер от высоты окна и ширины колонки; центр на 46% высоты экрана, рядом с текстом на любом мониторе */
+    top: 46svh;
     right: var(--pad);
-    width: min(34vw, 480px);
+    width: min(42%, 54svh);
     aspect-ratio: 1;
+    transform: translateY(-50%);
     pointer-events: none;
 }
 
