@@ -1,11 +1,11 @@
 import { useRef } from 'react'
 import { clamp01, readingLine, useScrollFrame } from '@/shared/lib/scroll'
-import { LOOPS, SPIRAL } from './paths'
+import { Lock } from './Lock'
+import { LOOPS } from './paths'
 
 interface Segment {
     el: Element
     path: SVGGeometryElement
-    reverse: boolean
     last: number
 }
 
@@ -22,7 +22,6 @@ export function Thread({ curled = false }: { curled?: boolean }) {
         segments.current ??= [...root.current.querySelectorAll('[data-seg]')].map((el) => ({
             el,
             path: el.querySelector<SVGGeometryElement>('path, line')!,
-            reverse: el.getAttribute('data-seg') === 'reverse',
             last: -1,
         }))
 
@@ -33,7 +32,7 @@ export function Thread({ curled = false }: { curled?: boolean }) {
             const p = clamp01((line - rect.top) / rect.height)
             if (p === s.last) continue
             s.last = p
-            s.path.style.strokeDashoffset = String(s.reverse ? p - 1 : 1 - p)
+            s.path.style.strokeDashoffset = String(1 - p)
         }
     }, true)
 
@@ -44,11 +43,7 @@ export function Thread({ curled = false }: { curled?: boolean }) {
                 <path pathLength={1} d={LOOPS} />
             </svg>
             <Rail />
-            {curled && (
-                <svg viewBox="0 0 400 400" data-seg="reverse" className="lock">
-                    <path pathLength={1} d={SPIRAL} />
-                </svg>
-            )}
+            {curled && <Lock />}
         </div>
     )
 }

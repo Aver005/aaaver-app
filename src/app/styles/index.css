@@ -334,18 +334,25 @@ body {
     height: var(--top);
 }
 
-/* конец нити завивается в локон; разворот на 180° выводит внешний конец к нити */
+/* конец нити завивается в локон */
 .thread .lock {
     --sw: 120px;
     width: var(--sw);
     margin-top: calc(var(--sw) / -2);
-    /* после разворота конец локона на x = 2/400 ширины; ставим его на ось нити */
+    /* рисунок развёрнут на 180° внутри svg, конец локона на x = 2/400 ширины; ставим его на ось нити */
     margin-left: calc(var(--lw) / 42 - var(--sw) / 200);
-    transform: rotate(180deg);
+    /* нижняя точка локона на 3.95% выше низа рисунка: опускаем её на нижнюю грань блока */
+    margin-bottom: calc(var(--sw) * -0.0395 + 0.75px);
 }
 
-.thread .lock path {
+.thread .lock path,
+.thread .lock line {
     stroke-width: 5;
+}
+
+/* линия, которую локон оставляет, раскатываясь по нижней грани */
+.thread .lock line {
+    stroke-dasharray: none;
 }
 
 .threaded-body {
