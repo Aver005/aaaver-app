@@ -25,16 +25,19 @@ export function Path() {
                         {CHRONOLOGY.map((job) => (
                             <li
                                 key={job.id}
-                                className="knot relative grid gap-1.5 min-[900px]:grid-cols-[200px_1fr_1.2fr] min-[900px]:items-baseline min-[900px]:gap-x-8 min-[900px]:gap-y-1"
+                                className="grid gap-1.5 min-[900px]:grid-cols-[200px_1fr_1.2fr] min-[900px]:items-baseline min-[900px]:gap-x-8"
                             >
-                                <p className="lab min-[900px]:row-span-2">
+                                {/* дата, название и должность на одной базовой линии; узел нити по центру строки даты */}
+                                <p className="lab knot relative">
                                     {job.from} — {job.to ?? t.path.present}
                                 </p>
-                                <h3 className="text-[clamp(1.9rem,3.4vw,2.75rem)] leading-none font-[250] tracking-[-0.03em] min-[900px]:row-span-2">
+                                <h3 className="text-[clamp(1.9rem,3.4vw,2.75rem)] leading-none font-[250] tracking-[-0.03em]">
                                     {job.company[locale]}
                                 </h3>
-                                <p className="text-[15px] font-medium">{job.role[locale]}</p>
-                                <p className="text-[15px] text-mut">{job.summary[locale]}</p>
+                                <div className="grid gap-1">
+                                    <p className="text-[15px] font-medium">{job.role[locale]}</p>
+                                    <p className="text-[15px] text-mut">{job.summary[locale]}</p>
+                                </div>
                             </li>
                         ))}
                     </ol>

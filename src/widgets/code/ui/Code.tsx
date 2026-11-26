@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { useI18n } from '@/shared/i18n'
 import { SITE } from '@/shared/config/site'
 import { clamp01, useScrollFrame } from '@/shared/lib/scroll'
-import { SpiralPath } from '@/shared/ui'
+import { SpiralPath, Tail } from '@/shared/ui'
 import { RepoRow } from '@/entities/repo'
 import { useRepos } from '../model/useRepos'
 
@@ -12,12 +12,12 @@ export function Code() {
     const repos = useRepos(8)
     const section = useRef<HTMLElement>(null)
     const spiral = useRef<SVGPathElement>(null)
-    const tail = useRef<HTMLElement>(null)
+    const tail = useRef<SVGLineElement>(null)
 
     useScrollFrame((viewport) => {
         if (!section.current || !spiral.current || !tail.current) return
         const p = clamp01((viewport * 0.9 - section.current.getBoundingClientRect().top) / (viewport * 0.7))
-        tail.current.style.transform = `scaleY(${clamp01(p / 0.2)})`
+        tail.current.style.strokeDashoffset = String(1 - clamp01(p / 0.2))
         spiral.current.style.strokeDashoffset = String(clamp01((p - 0.2) / 0.8) - 1)
     }, true)
 
@@ -26,7 +26,7 @@ export function Code() {
             <div className="wrap pt-52 min-[900px]:pt-[clamp(120px,18vh,200px)]">
                 <div className="spiral up" aria-hidden="true">
                     <SpiralPath pathRef={spiral} />
-                    <i ref={tail} className="tail" />
+                    <Tail lineRef={tail} />
                 </div>
                 <div className="min-[900px]:max-w-[64%]">
                     <h2 className="text-[clamp(2.5rem,6.4vw,5.5rem)] leading-none font-[250] tracking-[-0.04em]">

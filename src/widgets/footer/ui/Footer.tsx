@@ -10,7 +10,7 @@ export function Footer() {
         <footer className="tone tone-grey py-7 text-[13px]">
             <div className="wrap flex flex-wrap justify-between gap-x-7 gap-y-2.5">
                 <p>
-                    {t.footer.rights} ~ {t.footer.curls}
+                    {t.footer.rights} / {t.footer.curls}
                 </p>
                 <nav className="flex flex-wrap gap-x-6 gap-y-2.5">
                     <a href={PRIVACY[locale].path} className="hover:wave">

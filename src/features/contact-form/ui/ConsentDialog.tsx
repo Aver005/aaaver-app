@@ -22,7 +22,7 @@ export function ConsentDialog({ onClose }: { onClose: () => void }) {
             <div className="flex max-h-[min(90svh,780px)] flex-col">
                 <div className="flex items-start justify-between gap-4 border-b border-hair px-5 py-5 sm:px-7">
                     <div>
-                        <p className="lab">152-ФЗ ~ consent</p>
+                        <p className="lab">152-ФЗ / consent</p>
                         <h3 id="consent-title" className="mt-2 text-xl leading-tight font-light sm:text-2xl">
                             {t.contact.consentModalTitle}
                         </h3>

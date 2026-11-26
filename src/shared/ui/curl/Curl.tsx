@@ -5,7 +5,7 @@ import { CURL_ICON, SPIRAL } from './paths'
 export function CurlIcon({ className }: { className?: string }) {
     return (
         <svg
-            viewBox="0 0 24 24"
+            viewBox="-1 1 24 24"
             aria-hidden="true"
             className={cn('size-[1em] flex-none fill-none stroke-current stroke-[1.6]', className)}
             strokeLinecap="round"
@@ -22,6 +22,17 @@ export function SpiralPath({ pathRef }: { pathRef?: Ref<SVGPathElement> }) {
         <svg viewBox="0 0 400 400" aria-hidden="true">
             <path ref={pathRef} pathLength={1} d={SPIRAL} />
         </svg>
+    )
+}
+
+/** Хвост локона: отвес снизу вверх; на 1.5px заходит в локон, дальше нахлёст виден рядом с изгибом */
+export function Tail({ lineRef, className }: { lineRef?: Ref<SVGLineElement>; className?: string }) {
+    return (
+        <span className={cn('tail', className)}>
+            <svg>
+                <line ref={lineRef} pathLength={1} x1="50%" x2="50%" y1="100%" y2="-1.5" />
+            </svg>
+        </span>
     )
 }
 

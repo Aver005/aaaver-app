@@ -40,7 +40,7 @@ export function ProjectCard({ project, liveSites }: ProjectCardProps) {
                 )}
             </span>
             <span className="text-[15px] text-mut">{project.summary[locale]}</span>
-            <span className="lab mt-1.5">{project.tags.join(' ~ ')}</span>
+            <span className="lab mt-1.5">{project.tags.join(' / ')}</span>
         </>
     )
 

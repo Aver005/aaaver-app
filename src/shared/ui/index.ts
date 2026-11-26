@@ -1,2 +1,2 @@
-export { CurlIcon, SpiralPath, Coil } from './curl/Curl'
+export { CurlIcon, SpiralPath, Coil, Tail } from './curl/Curl'
 export { Thread } from './curl/Thread'

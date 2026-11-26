@@ -38,6 +38,12 @@ function subscribe(frame: Frame): () => void {
 
 export const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v)
 
+/** Линия чтения, до которой дорисовываются линии; у конца страницы опускается к низу окна */
+export function readingLine(viewport: number) {
+    const rest = document.documentElement.scrollHeight - viewport - scrollY
+    return viewport * (0.62 + 0.4 * clamp01(1 - rest / viewport))
+}
+
 /** Кадр по прокрутке. `decorative` — движение формы: при reduced motion не подписывается */
 export function useScrollFrame(frame: Frame, decorative = false) {
     const onFrame = useEffectEvent(frame)

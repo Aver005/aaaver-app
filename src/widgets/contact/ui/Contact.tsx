@@ -4,9 +4,9 @@ import { SITE } from '@/shared/config/site'
 import { Thread } from '@/shared/ui'
 
 const CHANNELS = [
-    { id: 'telegram', label: `Telegram ~ ${SITE.telegramHandle}`, href: SITE.telegram },
+    { id: 'telegram', label: `Telegram / ${SITE.telegramHandle}`, href: SITE.telegram },
     { id: 'email', label: SITE.email, href: `mailto:${SITE.email}` },
-    { id: 'github', label: 'GitHub ~ Aver005', href: SITE.github },
+    { id: 'github', label: 'GitHub / Aver005', href: SITE.github },
 ] as const
 
 /** Нить слева спускается к форме и завивается в локон под ней */

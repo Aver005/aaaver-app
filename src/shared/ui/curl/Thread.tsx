@@ -1,10 +1,10 @@
 import { useRef } from 'react'
-import { clamp01, useScrollFrame } from '@/shared/lib/scroll'
+import { clamp01, readingLine, useScrollFrame } from '@/shared/lib/scroll'
 import { LOOPS, SPIRAL } from './paths'
 
 interface Segment {
     el: Element
-    path: SVGPathElement | null
+    path: SVGGeometryElement
     reverse: boolean
     last: number
 }
@@ -21,39 +21,43 @@ export function Thread({ curled = false }: { curled?: boolean }) {
         if (!root.current) return
         segments.current ??= [...root.current.querySelectorAll('[data-seg]')].map((el) => ({
             el,
-            path: el.querySelector('path'),
+            path: el.querySelector<SVGGeometryElement>('path, line')!,
             reverse: el.getAttribute('data-seg') === 'reverse',
             last: -1,
         }))
 
-        // у конца страницы линия чтения опускается к низу окна, чтобы нить дорисовалась
-        const rest = document.documentElement.scrollHeight - viewport - scrollY
-        const line = viewport * (0.62 + 0.4 * clamp01(1 - rest / viewport))
+        const line = readingLine(viewport)
 
         for (const s of segments.current) {
-            // у отрезка высота без учёта scaleY: видимая меняется от нашего же сжатия, и нить дёргалась
             const rect = s.el.getBoundingClientRect()
-            const height = s.path ? rect.height : (s.el as HTMLElement).offsetHeight
-            const p = clamp01((line - rect.top) / height)
+            const p = clamp01((line - rect.top) / rect.height)
             if (p === s.last) continue
             s.last = p
-            if (s.path) s.path.style.strokeDashoffset = String(s.reverse ? p - 1 : 1 - p)
-            else (s.el as HTMLElement).style.transform = `scaleY(${p})`
+            s.path.style.strokeDashoffset = String(s.reverse ? p - 1 : 1 - p)
         }
     }, true)
 
     return (
         <div ref={root} className="thread" aria-hidden="true">
-            <i className="rail pre" data-seg="" />
+            <Rail pre />
             <svg viewBox="0 0 42 113.1" data-seg="">
                 <path pathLength={1} d={LOOPS} />
             </svg>
-            <i className="rail" data-seg="" />
+            <Rail />
             {curled && (
                 <svg viewBox="0 0 400 400" data-seg="reverse" className="lock">
                     <path pathLength={1} d={SPIRAL} />
                 </svg>
             )}
         </div>
+    )
+}
+
+/** Прямой отрезок тоже векторный: x = 1/42 ширины нити, ровно там, где петли входят и выходят */
+function Rail({ pre = false }: { pre?: boolean }) {
+    return (
+        <svg className={pre ? 'rail pre' : 'rail'} data-seg="">
+            <line pathLength={1} x1="2.381%" x2="2.381%" y1="0" y2="100%" />
+        </svg>
     )
 }

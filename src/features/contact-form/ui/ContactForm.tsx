@@ -112,7 +112,8 @@ export function ContactForm() {
                         className="peer size-6 cursor-pointer appearance-none rounded-full border-[1.5px] border-fg checked:bg-fg"
                         aria-describedby="consent-text"
                     />
-                    <CurlIcon className="pointer-events-none absolute inset-1 size-4 stroke-[2.2] text-bg opacity-0 peer-checked:opacity-100" />
+                    {/* размер значка 1em, а cn классы не сливает: задаём шрифт, а не size-4 */}
+                    <CurlIcon className="pointer-events-none absolute inset-1 stroke-[2.2] text-[16px] text-bg opacity-0 peer-checked:opacity-100" />
                 </label>
                 <span id="consent-text">
                     {t.contact.consentLabel}:{' '}
@@ -123,7 +124,7 @@ export function ContactForm() {
                     >
                         {t.contact.consentOpen}
                     </button>
-                    {' ~ '}
+                    {' / '}
                     {/* обычная ссылка в DOM: политика должна быть доступна на странице с формой */}
                     <a href={PRIVACY[locale].path} className="text-fg wave underline-offset-4">
                         {t.contact.policyLink}
