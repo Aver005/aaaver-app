@@ -45,7 +45,6 @@ export function HeroLines() {
         if (!el || !left.current || !right.current) return
         const wrap = el.parentElement!
         const hero = el.closest('section')!
-        const tail = wrap.querySelector('.tail')!
         const path = document.getElementById('path')
         const [l, r] = [left.current, right.current]
 
@@ -56,6 +55,9 @@ export function HeroLines() {
             const rad = parseFloat(css.getPropertyValue('--r'))
             const axis = box.width - pad
             const y = box.height - 0.75
+            // начало левой ветки: хвост локона на телефоне или низ блока с головой на широком экране
+            const tail = [...wrap.querySelectorAll('.tail')].find((t) => t.getClientRects().length)
+            if (!tail) return
             const top = tail.getBoundingClientRect().top - box.top - 1.5
             const edgeL = -box.left
             const edgeR = document.documentElement.clientWidth - box.left

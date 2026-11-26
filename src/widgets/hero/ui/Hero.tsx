@@ -2,9 +2,10 @@ import { useRef } from 'react'
 import { useI18n } from '@/shared/i18n'
 import { clamp01, useScrollFrame } from '@/shared/lib/scroll'
 import { SpiralPath, Tail } from '@/shared/ui'
+import { HeroHead } from './HeroHead'
 import { HeroLines } from './HeroLines'
 
-/** Первый экран: при прокрутке локон стирается, а линия под экраном уходит за левый край и возвращается справа */
+/** Первый экран: на телефоне локон, на широком экране бюст; линия под экраном уходит за левый край и возвращается справа */
 export function Hero() {
     const { t } = useI18n()
     const spiral = useRef<SVGPathElement>(null)
@@ -18,7 +19,7 @@ export function Hero() {
     return (
         <section id="top" className="tone overflow-x-clip">
             <div className="wrap flex min-h-svh flex-col justify-end pt-30 pb-[clamp(40px,7vh,80px)]">
-                <div className="spiral top-22 bottom-0" aria-hidden="true">
+                <div className="spiral top-22 bottom-0 min-[900px]:hidden" aria-hidden="true">
                     <SpiralPath pathRef={spiral} />
                     {/* без скрипта хвост стоит сам; со скриптом его рисует левая ветка HeroLines */}
                     <Tail />
@@ -35,6 +36,7 @@ export function Hero() {
                 <p className="lab online mt-6.5 flex items-center gap-2.5">
                     {t.hero.status}
                 </p>
+                <HeroHead />
                 <HeroLines />
             </div>
         </section>
