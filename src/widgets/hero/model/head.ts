@@ -300,7 +300,48 @@ export function makeHead(seed = 11): Head {
         }
     }
 
-    // кудри: комки-икосаэдры вдоль прядей, которые растут из головы, расходятся от пробора и падают вниз
+    /**
+     * Гранёная трубка вдоль линии: кольца по AROUND вершин, грани между соседними кольцами.
+     * Сечение ставится поперёк самой линии, а не поперёк её оси: иначе на витках трубка сплющивается в ленту.
+     */
+    const AROUND = 4
+    const tube = (line: V3[], ring: (t: number) => { thick: number; level: number; born: number; dark: number }) => {
+        let frame: V3 = [0, 0, 1]
+        let prev: number[] = []
+        for (let i = 0; i < line.length; i++) {
+            const t = i / (line.length - 1)
+            const centre = line[i]
+            const along = norm(sub(line[Math.min(i + 1, line.length - 1)], line[Math.max(i - 1, 0)]))
+            const lean = dot(frame, along)
+            frame = norm([frame[0] - along[0] * lean, frame[1] - along[1] * lean, frame[2] - along[2] * lean])
+            const other = cross(along, frame)
+            const r = ring(t)
+            const ids = Array.from({ length: AROUND }, (_, j) => {
+                const b = (j / AROUND) * Math.PI * 2
+                return vert(
+                    [
+                        centre[0] + r.thick * (Math.cos(b) * frame[0] + Math.sin(b) * other[0]),
+                        centre[1] + r.thick * (Math.cos(b) * frame[1] + Math.sin(b) * other[1]),
+                        centre[2] + r.thick * (Math.cos(b) * frame[2] + Math.sin(b) * other[2]),
+                    ],
+                    r.level,
+                )
+            })
+            if (i > 0) {
+                const back = line[i - 1]
+                const mid: V3 = [(centre[0] + back[0]) / 2, (centre[1] + back[1]) / 2, (centre[2] + back[2]) / 2]
+                for (let j = 0; j < AROUND; j++) {
+                    const n = (j + 1) % AROUND
+                    tri(prev[j], prev[n], ids[j], HAIR, r.born, mid, r.dark)
+                    tri(prev[n], ids[n], ids[j], HAIR, r.born, mid, r.dark)
+                }
+            }
+            prev = ids
+        }
+    }
+
+    // кудри растут из головы, расходятся от пробора и падают вниз. 60% прядей — пружины, как локон,
+    // уходящий в линию, остальные — комки-икосаэдры: так этот локон выглядит одним из многих
     let made = 0
     while (made < 62) {
         const dy = 1 - 1.1 * Math.pow(rand(), 1.3)
@@ -313,11 +354,19 @@ export function makeHead(seed = 11): Head {
         const root: V3 = [0.8 * d[0], 0.05 + 0.98 * d[1], 0.9 * d[2] - 0.04]
         const side = Math.abs(root[0]) < 0.06 ? (rand() < 0.5 ? -1 : 1) : Math.sign(root[0])
         const length = 1.15 + 0.6 * rand() + 0.6 * Math.max(d[1], 0)
-        const STEPS = 40
+        // 48 шагов: около 12 колец на виток, витки плавные; при 60 кадр дорожал почти вдвое против 40
+        const STEPS = 48
         const h = length / STEPS
         const p: V3 = [root[0], root[1], root[2]]
         let v = norm([root[0] / 0.64 + side * 0.4, root[1], root[2] / 0.81 + (d[2] > 0 ? 0.3 : 0)])
         const every = Math.round(STEPS / (5 + Math.round(rand())))
+        const coiled = rand() < 0.6
+        // пружина: витки вокруг оси пряди; рамка витка переносится вдоль оси, чтобы спираль не перекручивалась
+        const spiral: V3[] = []
+        const coil = 0.1 + 0.05 * rand()
+        const turns = length * (1.5 + 0.4 * rand())
+        const phase = rand() * Math.PI * 2
+        let u = norm(cross(v, Math.abs(v[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0]))
         for (let i = 0; i <= STEPS; i++) {
             if (i > 0) {
                 p[0] += v[0] * h
@@ -329,6 +378,21 @@ export function makeHead(seed = 11): Head {
                 if (p[2] > 0.1 && p[1] > -1) v[0] += side * 3.4 * h * Math.exp(-(p[0] * p[0]) / 0.4)
                 v = norm(v)
             }
+            if (coiled) {
+                const lean = dot(u, v)
+                u = norm([u[0] - v[0] * lean, u[1] - v[1] * lean, u[2] - v[2] * lean])
+                const w = cross(v, u)
+                const s = i / STEPS
+                // у корня виток раскрывается из нуля: прядь выходит из головы, а не висит рядом
+                const r = coil * Math.min(1, s * 4)
+                const a = phase + Math.PI * 2 * turns * s
+                spiral.push([
+                    p[0] + r * (Math.cos(a) * u[0] + Math.sin(a) * w[0]),
+                    p[1] + r * (Math.cos(a) * u[1] + Math.sin(a) * w[1]),
+                    p[2] + r * (Math.cos(a) * u[2] + Math.sin(a) * w[2]),
+                ])
+                continue
+            }
             if (i % every !== 0) continue
             const s = i / STEPS
             const size = 0.3 - 0.13 * s + (rand() - 0.5) * 0.05
@@ -339,6 +403,15 @@ export function makeHead(seed = 11): Head {
                 return vert([p[0] + q[0] * k, p[1] + q[1] * k, p[2] + q[2] * k], level)
             })
             for (const f of ICO_F) tri(ids[f[0]], ids[f[1]], ids[f[2]], HAIR, 0.3 + 0.6 * s + rand() * 0.1, centre)
+        }
+        if (coiled) {
+            const start = 0.3 + rand() * 0.1
+            tube(spiral, (t) => ({
+                thick: 0.075 - 0.03 * t,
+                level: Math.round(Math.pow(t, 1.2) * (LAGS - 1)),
+                born: start + 0.6 * t,
+                dark: 0,
+            }))
         }
     }
 
@@ -360,7 +433,8 @@ export function makeHead(seed = 11): Head {
     /** линия самой пружины: витки раскрываются на выходе и сходят на нет к кончику */
     const spring = (t: number): V3 => {
         const p = axis(t)
-        const fade = t < 0.7 ? 1 : Math.pow(1 - (t - 0.7) / 0.3, 1.2)
+        // к кончику витки гаснут полностью: последний отрезок прямой и отвесный, линия продолжает его без крючка
+        const fade = t < 0.55 ? 1 : t > 0.9 ? 0 : Math.pow(1 - (t - 0.55) / 0.35, 2)
         const r = 0.2 * ease(Math.min(1, t / LEAD)) * fade
         const turn = Math.PI * 2 * 4.5 * t
         return [p[0] + r * Math.cos(turn), p[1], p[2] + r * Math.sin(turn)]
@@ -375,45 +449,17 @@ export function makeHead(seed = 11): Head {
         for (const f of ICO_F) tri(ids[f[0]], ids[f[1]], ids[f[2]], HAIR, 0.4, FROM)
     }
     const RINGS = 84
-    const AROUND = 4
-    let frame: V3 = [0, 0, 1]
-    let prev: number[] = []
-    let prevCentre: V3 = spring(0)
-    for (let i = 0; i <= RINGS; i++) {
-        const t = i / RINGS
-        const centre = spring(t)
-        // сечение ставится поперёк самой пружины, а не поперёк оси: иначе трубка сплющивается в ленту
-        const along = norm(sub(spring(Math.min(t + 0.002, 1)), spring(Math.max(t - 0.002, 0))))
-        const lean = dot(frame, along)
-        frame = norm([frame[0] - along[0] * lean, frame[1] - along[1] * lean, frame[2] - along[2] * lean])
-        const other = cross(along, frame)
-        // толщина: прядь у головы, от середины сужается до волоска (около 1.5px на экране)
-        const thick = t < 0.45 ? 0.07 : 0.0055 + 0.0645 * Math.pow(1 - (t - 0.45) / 0.55, 1.6)
-        // корень держится за голову, кончик запаздывает: при повороте локон не отрывается от причёски
-        const level = Math.round(Math.pow(t, 0.8) * (LAGS - 1))
-        const ids = Array.from({ length: AROUND }, (_, j) => {
-            const b = (j / AROUND) * Math.PI * 2
-            return vert(
-                [
-                    centre[0] + thick * (Math.cos(b) * frame[0] + Math.sin(b) * other[0]),
-                    centre[1] + thick * (Math.cos(b) * frame[1] + Math.sin(b) * other[1]),
-                    centre[2] + thick * (Math.cos(b) * frame[2] + Math.sin(b) * other[2]),
-                ],
-                level,
-            )
-        })
-        if (i > 0) {
-            const mid: V3 = [(centre[0] + prevCentre[0]) / 2, (centre[1] + prevCentre[1]) / 2, (centre[2] + prevCentre[2]) / 2]
-            const dark = Math.pow(Math.max(0, (t - 0.45) / 0.55), 1.5)
-            for (let j = 0; j < AROUND; j++) {
-                const n = (j + 1) % AROUND
-                tri(prev[j], prev[n], ids[j], HAIR, 0.45 + 0.5 * t, mid, dark)
-                tri(prev[n], ids[n], ids[j], HAIR, 0.45 + 0.5 * t, mid, dark)
-            }
-        }
-        prev = ids
-        prevCentre = centre
-    }
+    tube(
+        Array.from({ length: RINGS + 1 }, (_, i) => spring(i / RINGS)),
+        (t) => ({
+            // толщина: прядь у головы, от середины сужается до волоска (около 1.5px на экране)
+            thick: t < 0.45 ? 0.07 : 0.0055 + 0.0645 * Math.pow(1 - (t - 0.45) / 0.55, 1.6),
+            // корень держится за голову, кончик запаздывает: при повороте локон не отрывается от причёски
+            level: Math.round(Math.pow(t, 0.8) * (LAGS - 1)),
+            born: 0.45 + 0.5 * t,
+            dark: Math.pow(Math.max(0, (t - 0.45) / 0.55), 1.5),
+        }),
+    )
 
     return {
         verts: Float32Array.from(verts),

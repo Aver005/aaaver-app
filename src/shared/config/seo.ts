@@ -17,16 +17,16 @@ export interface PageMeta {
 export const PAGES: Record<Locale, PageMeta> = {
     ru: {
         path: '/',
-        title: 'Артемий Аверьянов — Front-end разработчик и тимлид',
+        title: 'Артемий Аверьянов — фронтенд-разработчик и R&D',
         description:
-            'Артемий Аверьянов — front-end разработчик и тимлид. React, TypeScript, Bun. Веду фронтенд-команду в продуктовой разработке, делаю быстрые и аккуратные интерфейсы.',
+            'Артемий Аверьянов — старший фронтенд-разработчик и R&D. React, TypeScript, Bun. Довожу идеи до продукта: ИИ, автоматизация и удобные интерфейсы.',
         ogLocale: 'ru_RU',
     },
     en: {
         path: '/en/',
-        title: 'Artemiy Averyanov — Front-end Developer & Team Lead',
+        title: 'Artemiy Averyanov — Front-end Developer & R&D',
         description:
-            'Artemiy Averyanov — front-end developer and team lead. React, TypeScript, Bun. I lead a front-end team in product development and build fast, precise interfaces.',
+            'Artemiy Averyanov — senior front-end developer and R&D. React, TypeScript, Bun. I take ideas all the way to product: AI, automation and comfortable interfaces.',
         ogLocale: 'en_US',
     },
 }

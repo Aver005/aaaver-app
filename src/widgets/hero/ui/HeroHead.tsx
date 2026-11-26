@@ -185,8 +185,10 @@ export function HeroHead() {
             const [bx, by] = at(head.tipBack)
             const tl = Math.hypot(ax - bx, ay - by) || 1
             const ex = S
-            const ey = Math.max(ay + S * 0.22, S * 0.8)
-            const reach = (ey - ay) * 0.45
+            // конец всегда на низу блока: там начинается левая ветка HeroLines. Раньше конец уезжал ниже
+            // при наклоне головы, и над стыком торчал кусок линии
+            const ey = S
+            const reach = Math.max((ey - ay) * 0.45, S * 0.06)
             const c1x = ax + ((ax - bx) / tl) * reach
             const c1y = ay + ((ay - by) / tl) * reach
             const d = `M${bx.toFixed(2)} ${by.toFixed(2)}L${ax.toFixed(2)} ${ay.toFixed(2)}C${c1x.toFixed(2)} ${c1y.toFixed(2)} ${ex} ${(ey - reach).toFixed(2)} ${ex} ${ey.toFixed(2)}`

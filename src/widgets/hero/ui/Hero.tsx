@@ -25,7 +25,7 @@ export function Hero() {
                     <Tail />
                 </div>
                 <p className="lab">{t.hero.kicker}</p>
-                <h1 className="mt-3.5 mb-5.5 text-[clamp(3rem,8.6vw,7.75rem)] leading-none font-[250] tracking-[-0.04em]">
+                <h1 className="mt-3.5 mb-5.5 text-[clamp(3rem,8.6vw,7.75rem)] leading-none font-[250] tracking-[-0.03em]">
                     {t.hero.firstName}
                     <br />
                     {t.hero.lastName}

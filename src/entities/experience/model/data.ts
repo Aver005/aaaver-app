@@ -20,14 +20,14 @@ export const JOBS: Job[] = [
         to: null,
         company: { ru: 'РТА Технологии', en: 'RTA Technologies' },
         companyUrl: 'https://rtatex.ru',
-        role: { ru: 'Ведущий фронтенд-разработчик, тимлид', en: 'Lead front-end developer, team lead' },
+        role: { ru: 'Старший фронтенд-разработчик и R&D-ремесленник', en: 'Senior front-end developer and R&D craftsman' },
         description: {
             ru: 'Веду фронтенд-направление в продуктовой команде: интерфейсы продуктов, в том числе сервиса транскрибации OtaScribe. Архитектура клиентской части, команда, код-ревью.',
             en: 'Leading front-end work in the product team: product interfaces, including the OtaScribe transcription service. Client-side architecture, team, code review.',
         },
         summary: {
-            ru: 'Интерфейсы, архитектура, команда и код-ревью.',
-            en: 'Interfaces, architecture, team and code review.',
+            ru: 'ИИ, автоматизация, удобные решения для комфорта в бизнесе',
+            en: 'AI, automation and handy solutions that make business comfortable',
         },
     },
     {
@@ -41,8 +41,8 @@ export const JOBS: Job[] = [
             en: 'Taught Python courses at one of the largest e-learning platforms in Russia.',
         },
         summary: {
-            ru: 'Курсы Python на одной из крупнейших платформ.',
-            en: 'Python courses on one of the largest platforms.',
+            ru: 'Курсы Python на одной из крупнейших платформ',
+            en: 'Python courses on one of the largest platforms',
         },
     },
     {
@@ -56,8 +56,8 @@ export const JOBS: Job[] = [
             en: 'A year of teaching at an online school: from language basics to students’ first projects.',
         },
         summary: {
-            ru: 'От основ языка до первых проектов учеников.',
-            en: 'From language basics to students’ first projects.',
+            ru: 'От основ языка до первых проектов учеников',
+            en: 'From language basics to students’ first projects',
         },
     },
     {
@@ -71,8 +71,8 @@ export const JOBS: Job[] = [
             en: 'Two years at an international programming school: taught kids to build games and bots.',
         },
         summary: {
-            ru: 'Учил школьников делать игры и ботов.',
-            en: 'Taught kids to build games and bots.',
+            ru: 'Учил школьников делать игры и ботов',
+            en: 'Taught kids to build games and bots',
         },
     },
 ]
