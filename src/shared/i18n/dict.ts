@@ -49,8 +49,8 @@ const ru = {
         title: 'Путь',
         subtitle: 'Учил, чтобы научиться воплощать фантазию в реальность',
         present: 'сейчас',
-        lesson: 'Фантазию в реальность',
-        lessonNote: 'Работа с детьми вдохновляет видеть этот мир в разных красках',
+        lesson: 'Воображение — тоже инструмент',
+        lessonNote: 'Преподавание научило не бояться смелых идей и доводить их до дела',
         facts: [
             { value: '7+', label: 'лет пишу код' },
             { value: '55+', label: 'публичных репозиториев' },
@@ -250,8 +250,8 @@ const en: typeof ru = {
         title: 'Path',
         subtitle: 'I taught to learn how to turn imagination into reality',
         present: 'now',
-        lesson: 'Imagination into reality',
-        lessonNote: 'Working with kids inspires me to see the world in many colours',
+        lesson: 'Imagination is a tool too',
+        lessonNote: 'Teaching taught me not to fear bold ideas and to see them through',
         facts: [
             { value: '7+', label: 'years writing code' },
             { value: '55+', label: 'public repositories' },

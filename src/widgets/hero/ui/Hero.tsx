@@ -25,7 +25,8 @@ export function Hero() {
                     <Tail />
                 </div>
                 <p className="lab">{t.hero.kicker}</p>
-                <h1 className="mt-3.5 mb-5.5 text-[clamp(3rem,8.6vw,7.75rem)] leading-none font-[250] tracking-[-0.03em]">
+                {/* интервал 0.86: при 1 строки имени расходились; меньше 0.86 хвост «р» почти касается второй строки */}
+                <h1 className="mt-3.5 mb-5.5 text-[clamp(3rem,8.6vw,7.75rem)] leading-[0.86] font-[250] tracking-[-0.03em]">
                     {t.hero.firstName}
                     <br />
                     {t.hero.lastName}
