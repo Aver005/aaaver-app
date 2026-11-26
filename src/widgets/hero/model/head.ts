@@ -344,14 +344,18 @@ export function makeHead(seed = 11): Head {
 
     // локон: гранёная пружина висит справа от причёски (её край на 1.7 от центра), к концу сужается в волосок
     const ease = (t: number) => t * t * (3 - 2 * t)
-    const LEAD = 0.14
-    const FROM: V3 = [1.4, 1, 0.25]
-    const TOP: V3 = [1.95, 0.8, 0.3]
-    /** ось локона: короткий выход из причёски, дальше отвесно вниз */
+    const LEAD = 0.24
+    // корень глубоко в причёске, чтобы начало локона не показывалось ни при каком повороте головы
+    const FROM: V3 = [0.9, 0.5, 0.35]
+    const BEND: V3 = [1.78, 0.62, 0.4]
+    const TOP: V3 = [1.78, 0.18, 0.42]
+    /** ось локона: дугой из причёски наружу и вниз, дальше отвесно */
     const axis = (t: number): V3 => {
-        if (t >= LEAD) return [TOP[0], TOP[1] - (1.55 * (t - LEAD)) / (1 - LEAD), TOP[2]]
-        const u = ease(t / LEAD)
-        return [FROM[0] + (TOP[0] - FROM[0]) * u, FROM[1] + (TOP[1] - FROM[1]) * u, FROM[2] + (TOP[2] - FROM[2]) * u]
+        if (t >= LEAD) return [TOP[0], TOP[1] - (1.3 * (t - LEAD)) / (1 - LEAD), TOP[2]]
+        // квадратичная кривая через BEND: в TOP она приходит уже отвесно, без излома
+        const u = t / LEAD
+        const m = 1 - u
+        return [0, 1, 2].map((k) => m * m * FROM[k] + 2 * m * u * BEND[k] + u * u * TOP[k]) as V3
     }
     /** линия самой пружины: витки раскрываются на выходе и сходят на нет к кончику */
     const spring = (t: number): V3 => {
@@ -362,6 +366,14 @@ export function makeHead(seed = 11): Head {
         return [p[0] + r * Math.cos(turn), p[1], p[2] + r * Math.sin(turn)]
     }
     // колец и граней в сечении мало нарочно: локон гранёный, как и весь бюст
+    // комок кудрей на корне прячет начало трубки
+    {
+        const ids = ICO_V.map((q) => {
+            const k = 0.3 * (0.75 + 0.4 * rand())
+            return vert([FROM[0] + q[0] * k, FROM[1] + q[1] * k, FROM[2] + q[2] * k], 0)
+        })
+        for (const f of ICO_F) tri(ids[f[0]], ids[f[1]], ids[f[2]], HAIR, 0.4, FROM)
+    }
     const RINGS = 84
     const AROUND = 4
     let frame: V3 = [0, 0, 1]
@@ -377,7 +389,8 @@ export function makeHead(seed = 11): Head {
         const other = cross(along, frame)
         // толщина: прядь у головы, от середины сужается до волоска (около 1.5px на экране)
         const thick = t < 0.45 ? 0.07 : 0.0055 + 0.0645 * Math.pow(1 - (t - 0.45) / 0.55, 1.6)
-        const level = Math.round((0.45 + 0.55 * t) * (LAGS - 1))
+        // корень держится за голову, кончик запаздывает: при повороте локон не отрывается от причёски
+        const level = Math.round(Math.pow(t, 0.8) * (LAGS - 1))
         const ids = Array.from({ length: AROUND }, (_, j) => {
             const b = (j / AROUND) * Math.PI * 2
             return vert(
