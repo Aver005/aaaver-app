@@ -25,6 +25,9 @@ interface GithubRepo {
 
 const CACHE_KEY = 'github_repos'
 
+/** Публичные репозитории, которые не показываем на сайте */
+const HIDDEN = new Set(['loodka-poopka', '.utils'])
+
 async function fetchFromGithub(): Promise<RepoInfo[]> {
     const res = await fetch(
         `https://api.github.com/users/${config.githubUser}/repos?sort=pushed&per_page=100`,
@@ -44,7 +47,9 @@ async function fetchFromGithub(): Promise<RepoInfo[]> {
             (r) =>
                 !r.fork &&
                 r.name !== config.githubUser && // README-репозиторий профиля
-                !r.name.toLowerCase().startsWith('aaaver'), // сам этот сайт
+                !r.name.toLowerCase().startsWith('aaaver') && // сам этот сайт
+                !HIDDEN.has(r.name) &&
+                !r.name.endsWith('-landing'), // лендинги дублируют карточки проектов
         )
         .slice(0, 12)
         .map((r) => ({

@@ -47,24 +47,22 @@ export const PROJECTS: Project[] = [
         tags: ['Rust', 'Image', 'CLI'],
     },
     {
-        id: 'warcube',
-        title: 'WarCube',
-        url: 'https://github.com/Aver005/warcube-web',
-        image: '/projects/warcube.webp',
+        id: 'rhyme-match',
+        title: 'Rhyme Match',
         description: {
-            ru: '2D тактический шутер на выживание: кубический боец против волн врагов в разрушаемом окружении. Phaser 3, React и процедурная генерация уровней.',
-            en: 'A 2D tactical survival shooter: a cube warrior against waves of enemies in destructible arenas. Phaser 3, React and procedural level generation.',
+            ru: 'Фоновая служба для Windows: выделил слово в любой программе, нажал Ctrl+Alt+R — у курсора открывается окно с рифмами. Ударения из Викисловаря, лучшие рифмы по смыслу выбирает локальная модель. Rust, GPUI, SQLite.',
+            en: 'A Windows background service: select a word in any app, press Ctrl+Alt+R and a rhyme window pops up at the cursor. Stress marks come from Wiktionary, a local model picks the best rhymes by meaning. Rust, GPUI, SQLite.',
         },
         summary: {
-            ru: 'Разноцветные кубики динамично уничтожают друг друга',
-            en: 'Colourful cubes wrecking each other at full speed',
+            ru: 'Рифмы к выделенному слову по одной горячей клавише',
+            en: 'Rhymes for the selected word on a single hotkey',
         },
-        tags: ['Game', 'Phaser', 'React'],
+        tags: ['Rust', 'GPUI', 'Desktop'],
     },
     {
         id: 'pocacall',
         title: 'Pocacall',
-        url: 'https://pocacall.kiviuly.ru',
+        url: 'https://call.kiviuly.ru',
         image: '/projects/pocacall.webp',
         description: {
             ru: 'Платформа для видеозвонков без регистрации: зашёл по ссылке — и уже в комнате. Отзывчивый интерфейс, WebRTC под капотом.',
@@ -96,6 +94,127 @@ export const PROJECTS: Project[] = [
             en: 'Moscow’s leading network of automated studios',
         },
         tags: ['Platform', 'Booking', 'UI/UX'],
+    },
+    {
+        id: 'ki-video',
+        title: 'ki-video',
+        url: 'https://github.com/Aver005/ki-video',
+        description: {
+            ru: 'Редактор вертикальных роликов из горизонтальных записей: окно 9:16 с панорамой и зумом по ключевым кадрам, дорожки, переходы, цвет, звук, субтитры, экспорт в H.264 и H.265. Интерфейс в браузере, сервер на Bun, обработка через ffmpeg.',
+            en: 'A vertical video editor for horizontal recordings: a 9:16 window with keyframed pan and zoom, tracks, transitions, colour, audio, subtitles, H.264 and H.265 export. Browser UI, Bun server, ffmpeg under the hood.',
+        },
+        summary: {
+            ru: 'Из горизонтальной записи — вертикальный ролик',
+            en: 'From a horizontal recording to a vertical clip',
+        },
+        tags: ['Video', 'ffmpeg', 'Bun'],
+    },
+    {
+        id: 'glw',
+        title: 'glw',
+        url: 'https://github.com/Aver005/gitlab-worker',
+        description: {
+            ru: 'CLI для задач GitLab через GraphQL: создание задач из markdown, правка любых полей одной строкой, массовые операции по фильтру и учёт времени. Bun и TypeScript без зависимостей, навык для ИИ-агентов.',
+            en: 'A CLI for GitLab work items over GraphQL: create issues from markdown, edit any field in one line, bulk operations by filter and time tracking. Bun and TypeScript with zero dependencies, plus a skill for AI agents.',
+        },
+        summary: {
+            ru: 'Задачи GitLab, не выходя из терминала',
+            en: 'GitLab issues without leaving the terminal',
+        },
+        tags: ['CLI', 'GitLab', 'Bun'],
+    },
+    {
+        id: 'kiviuly',
+        title: 'Kiviuly',
+        wide: true,
+        description: {
+            ru: 'Свой сервер, который веду сам: больше 20 сервисов в продакшене за Caddy и Docker Compose, общий Postgres, панель деплоя с логами и терминалом, общий UI-кит, файлообменник, звонки на LiveKit и игровые серверы.',
+            en: 'A server I run myself: over 20 services in production behind Caddy and Docker Compose, a shared Postgres, a deploy panel with logs and a terminal, a shared UI kit, file sharing, LiveKit calls and game servers.',
+        },
+        summary: {
+            ru: 'Свой сервер: больше 20 сервисов в продакшене, от деплоя до звонков',
+            en: 'My own server: over 20 services in production, from deploys to calls',
+        },
+        tags: ['Docker', 'Caddy', 'Postgres', 'DevOps'],
+    },
+]
+
+export const GAMES: Project[] = [
+    {
+        id: 'warcube',
+        title: 'WarCube',
+        url: 'https://warcube.kiviuly.ru',
+        image: '/projects/warcube.webp',
+        description: {
+            ru: '2D тактический шутер на выживание: кубический боец против волн врагов в разрушаемом окружении. Phaser 3, React и процедурная генерация уровней.',
+            en: 'A 2D tactical survival shooter: a cube warrior against waves of enemies in destructible arenas. Phaser 3, React and procedural level generation.',
+        },
+        summary: {
+            ru: 'Разноцветные кубики динамично уничтожают друг друга',
+            en: 'Colourful cubes wrecking each other at full speed',
+        },
+        tags: ['Phaser', 'React', 'Browser'],
+    },
+    {
+        id: 'minecrap',
+        title: 'MINECRAP',
+        image: '/projects/minecrap/canyon.webp',
+        gallery: [
+            '/projects/minecrap/canyon.webp',
+            '/projects/minecrap/mountains.webp',
+            '/projects/minecrap/biomes.webp',
+            '/projects/minecrap/mob.webp',
+            '/projects/minecrap/sepia.webp',
+        ],
+        description: {
+            ru: 'Кубическая песочница на выживание: бесконечный мир с биомами и пещерами, крафт, печи и сундуки, голод и здоровье, мобы с ИИ, свет, смена дня и ночи, одиночная и сетевая игра. Ядро на Rust без движка, клиент на Godot 4.',
+            en: 'A voxel survival sandbox: an infinite world with biomes and caves, crafting, furnaces and chests, hunger and health, mobs with AI, lighting, day and night, single and multiplayer. Engine-free Rust core, Godot 4 client.',
+        },
+        summary: {
+            ru: 'Бесконечный кубический мир, где выживают вместе',
+            en: 'An endless block world to survive in together',
+        },
+        tags: ['Rust', 'Godot', 'Multiplayer'],
+    },
+    {
+        id: 'fell',
+        title: 'FELL',
+        description: {
+            ru: 'Сетевой хоррор про город в вечном Тумане: днём выжившие ищут вещи и торгуют, ночью прячутся в Очагах — и не знают, кто из соседей уже перешёл на сторону тьмы. Клиент на Godot, сервер и правила на Rust.',
+            en: 'A multiplayer horror set in a town under endless Fog: by day survivors scavenge and trade, by night they hide in Hearths — never knowing which neighbour has already sided with the dark. Godot client, Rust server and rules.',
+        },
+        summary: {
+            ru: 'Туман, ночь и сосед, которому нельзя верить',
+            en: 'Fog, night and a neighbour you cannot trust',
+        },
+        tags: ['Godot', 'Rust', 'Multiplayer'],
+    },
+    {
+        id: 'deadcount',
+        title: 'DEADCOUNT',
+        image: '/projects/deadcount.webp',
+        description: {
+            ru: 'DEADCOUNT: HOME SWEET HELL — хоррор на выживание от первого лица в духе PS1: процедурный особняк, шесть костей оккультистов, ритуал в подвале и Хозяин, который просыпается на третьей кости. Godot 4 и Rust.',
+            en: 'DEADCOUNT: HOME SWEET HELL — a first-person PS1-style survival horror: a procedural mansion, six occultist bones, a ritual in the basement and a Master who wakes at the third bone. Godot 4 and Rust.',
+        },
+        summary: {
+            ru: 'Дом помнит. Дом не отпустит',
+            en: 'The house remembers. The house won’t let go',
+        },
+        tags: ['Godot', 'Rust', 'Horror'],
+    },
+    {
+        id: 'ride-or-die',
+        title: 'RIDE OR DIE',
+        description: {
+            ru: 'Сатира на курьерство в зомби-апокалипсисе: панк на электросамокате сбивает зомби, прыгает с бордюров и довозит суп до домофона, пока тот не остыл. Своя физика самоката, Godot и Rust.',
+            en: 'A courier satire set in a zombie apocalypse: a punk on an e-scooter runs over zombies, jumps kerbs and gets the soup to the door before it goes cold. Custom scooter physics, Godot and Rust.',
+        },
+        summary: {
+            ru: 'Суп должен доехать горячим, даже через зомби',
+            en: 'The soup arrives hot, zombies or not',
+        },
+        tags: ['Godot', 'Rust', 'Physics'],
     },
 ]
 

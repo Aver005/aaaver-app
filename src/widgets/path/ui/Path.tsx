@@ -3,6 +3,27 @@ import { Thread } from '@/shared/ui'
 import { JOBS } from '@/entities/experience'
 import { SKILL_GROUPS } from '@/entities/skill'
 
+interface StopProps {
+    period: string
+    title: string
+    role: string
+    summary: string
+}
+
+/** Строки как в таблице: линейка сверху, три колонки по центру строки; узел нити на уровне даты */
+function Stop({ period, title, role, summary }: StopProps) {
+    return (
+        <li className="grid gap-1.5 border-t border-hair py-7 min-[900px]:grid-cols-[200px_1fr_1.2fr] min-[900px]:items-center min-[900px]:gap-x-8">
+            <p className="lab knot relative">{period}</p>
+            <h3 className="text-[clamp(1.9rem,3.4vw,2.75rem)] leading-none font-[250] tracking-[-0.03em]">{title}</h3>
+            <div className="grid gap-1">
+                <p className="text-[15px] font-medium">{role}</p>
+                <p className="text-[15px] text-mut">{summary}</p>
+            </div>
+        </li>
+    )
+}
+
 /** Путь по порядку: от первой работы к нынешней, затем вывод, числа и стек */
 const CHRONOLOGY = [...JOBS].reverse()
 
@@ -22,23 +43,21 @@ export function Path() {
                     </p>
 
                     <ol className="mt-[clamp(56px,9vh,104px)] border-b border-hair">
+                        {/* своё дело до первой работы: в JOBS не входит, чтобы не попасть в JSON-LD как место работы */}
+                        <Stop
+                            period={t.path.origin.years}
+                            title={t.path.origin.title}
+                            role={t.path.origin.role}
+                            summary={t.path.origin.summary}
+                        />
                         {CHRONOLOGY.map((job) => (
-                            <li
+                            <Stop
                                 key={job.id}
-                                className="grid gap-1.5 border-t border-hair py-7 min-[900px]:grid-cols-[200px_1fr_1.2fr] min-[900px]:items-center min-[900px]:gap-x-8"
-                            >
-                                {/* строки как в таблице: линейка сверху, три колонки по центру строки; узел нити на уровне даты */}
-                                <p className="lab knot relative">
-                                    {job.from} — {job.to ?? t.path.present}
-                                </p>
-                                <h3 className="text-[clamp(1.9rem,3.4vw,2.75rem)] leading-none font-[250] tracking-[-0.03em]">
-                                    {job.company[locale]}
-                                </h3>
-                                <div className="grid gap-1">
-                                    <p className="text-[15px] font-medium">{job.role[locale]}</p>
-                                    <p className="text-[15px] text-mut">{job.summary[locale]}</p>
-                                </div>
-                            </li>
+                                period={`${job.from} — ${job.to ?? t.path.present}`}
+                                title={job.company[locale]}
+                                role={job.role[locale]}
+                                summary={job.summary[locale]}
+                            />
                         ))}
                     </ol>
 

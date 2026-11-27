@@ -5,7 +5,7 @@ import { App } from './App'
 import { dictionaries, type Locale } from '@/shared/i18n'
 import { LOCALES, ORIGIN, PAGES, PRIVACY } from '@/shared/config/seo'
 import { SITE } from '@/shared/config/site'
-import { PROJECTS, SIBLINGS } from '@/entities/project'
+import { GAMES, PROJECTS, SIBLINGS } from '@/entities/project'
 import { JOBS } from '@/entities/experience'
 import { SKILL_GROUPS } from '@/entities/skill'
 
@@ -37,7 +37,7 @@ export function content(locale: Locale) {
             from: job.from,
             to: job.to,
         })),
-        projects: [...PROJECTS, ...SIBLINGS.brothers].map((project) => ({
+        projects: [...PROJECTS, ...SIBLINGS.brothers, ...GAMES].map((project) => ({
             id: project.id,
             title: project.title,
             url: project.url,

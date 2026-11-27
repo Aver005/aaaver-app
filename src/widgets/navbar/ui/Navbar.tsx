@@ -5,7 +5,7 @@ import { cn } from '@/shared/lib/cn'
 import { useScrollFrame } from '@/shared/lib/scroll'
 import { Coil, CurlIcon } from '@/shared/ui'
 
-const SECTIONS = ['projects', 'path', 'code', 'contact'] as const
+const SECTIONS = ['projects', 'games', 'path', 'code', 'contact'] as const
 type SectionId = (typeof SECTIONS)[number]
 
 /** Капсула сверху: белеет над чёрными секциями, активный раздел подчёркнут волной */

@@ -4,7 +4,10 @@ export interface Project {
     id: string
     title: string
     url?: string
-    image: string
+    /** Без снимка карточка показывает плашку с названием */
+    image?: string
+    /** Карточка во всю ширину сетки, с низкой плашкой */
+    wide?: boolean
     /** Все изображения галереи; первый элемент — акцентное изображение по умолчанию */
     gallery?: string[]
     /** Полное описание: llms.txt и JSON-LD */

@@ -30,6 +30,6 @@ export const SKILL_GROUPS: SkillGroup[] = [
     {
         id: 'gamedev',
         name: { ru: 'Геймдев', en: 'Game dev' },
-        items: ['Phaser', 'Unity', 'C#', 'GameMaker', 'PyGame'],
+        items: ['Godot', 'Rust', 'Phaser', 'Unity', 'C#', 'GameMaker', 'PyGame'],
     },
 ]

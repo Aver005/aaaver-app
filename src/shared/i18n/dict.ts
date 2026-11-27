@@ -14,6 +14,7 @@ export interface PolicySection {
 const ru = {
     nav: {
         projects: 'Проекты',
+        games: 'Игры',
         path: 'Путь',
         code: 'Код',
         contact: 'Связаться',
@@ -27,7 +28,7 @@ const ru = {
         localeSwitch: 'Switch to English',
     },
     hero: {
-        kicker: 'front-end / R&D / fullstack',
+        kicker: 'front-end / fullstack / Rust / gamedev',
         firstName: 'Артемий',
         lastName: 'Аверьянов',
         lede: 'От идеи до продукта.',
@@ -45,10 +46,20 @@ const ru = {
         visitSite: 'Открыть проект',
         visitRepo: 'Репозиторий проекта',
     },
+    games: {
+        title: 'Игры',
+        subtitle: 'Миры, в которые можно зайти: от браузерного шутера до хорроров на Godot и Rust.',
+    },
     path: {
         title: 'Путь',
         subtitle: 'Учил, чтобы научиться воплощать фантазию в реальность',
         present: 'сейчас',
+        origin: {
+            years: '2020 — 2022',
+            title: 'Minecraft',
+            role: 'Плагины и мини-игры для серверов',
+            summary: 'Escape, SkyWars, BedWars: отсюда всё началось',
+        },
         lesson: 'Воображение — тоже инструмент',
         lessonNote: 'Преподавание научило не бояться смелых идей и доводить их до дела',
         facts: [
@@ -216,6 +227,7 @@ const ru = {
 const en: typeof ru = {
     nav: {
         projects: 'Projects',
+        games: 'Games',
         path: 'Path',
         code: 'Code',
         contact: 'Contact',
@@ -229,7 +241,7 @@ const en: typeof ru = {
         localeSwitch: 'Переключить на русский',
     },
     hero: {
-        kicker: 'front-end / R&D / fullstack',
+        kicker: 'front-end / fullstack / Rust / gamedev',
         firstName: 'Artemiy',
         lastName: 'Averyanov',
         lede: 'From idea to product.',
@@ -246,10 +258,20 @@ const en: typeof ru = {
         visitSite: 'Open the project',
         visitRepo: 'Project repository',
     },
+    games: {
+        title: 'Games',
+        subtitle: 'Worlds you can step into: from a browser shooter to horror games built on Godot and Rust.',
+    },
     path: {
         title: 'Path',
         subtitle: 'I taught to learn how to turn imagination into reality',
         present: 'now',
+        origin: {
+            years: '2020 — 2022',
+            title: 'Minecraft',
+            role: 'Plugins and mini-games for servers',
+            summary: 'Escape, SkyWars, BedWars: where it all began',
+        },
         lesson: 'Imagination is a tool too',
         lessonNote: 'Teaching taught me not to fear bold ideas and to see them through',
         facts: [
