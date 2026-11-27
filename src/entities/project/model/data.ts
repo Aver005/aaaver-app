@@ -49,6 +49,7 @@ export const PROJECTS: Project[] = [
     {
         id: 'rhyme-match',
         title: 'Rhyme Match',
+        image: '/projects/rhyme-match.webp',
         description: {
             ru: 'Фоновая служба для Windows: выделил слово в любой программе, нажал Ctrl+Alt+R — у курсора открывается окно с рифмами. Ударения из Викисловаря, лучшие рифмы по смыслу выбирает локальная модель. Rust, GPUI, SQLite.',
             en: 'A Windows background service: select a word in any app, press Ctrl+Alt+R and a rhyme window pops up at the cursor. Stress marks come from Wiktionary, a local model picks the best rhymes by meaning. Rust, GPUI, SQLite.',
@@ -99,6 +100,7 @@ export const PROJECTS: Project[] = [
         id: 'ki-video',
         title: 'ki-video',
         url: 'https://github.com/Aver005/ki-video',
+        image: '/projects/ki-video.webp',
         description: {
             ru: 'Редактор вертикальных роликов из горизонтальных записей: окно 9:16 с панорамой и зумом по ключевым кадрам, дорожки, переходы, цвет, звук, субтитры, экспорт в H.264 и H.265. Интерфейс в браузере, сервер на Bun, обработка через ffmpeg.',
             en: 'A vertical video editor for horizontal recordings: a 9:16 window with keyframed pan and zoom, tracks, transitions, colour, audio, subtitles, H.264 and H.265 export. Browser UI, Bun server, ffmpeg under the hood.',
@@ -113,6 +115,7 @@ export const PROJECTS: Project[] = [
         id: 'glw',
         title: 'glw',
         url: 'https://github.com/Aver005/gitlab-worker',
+        image: '/projects/glw.webp',
         description: {
             ru: 'CLI для задач GitLab через GraphQL: создание задач из markdown, правка любых полей одной строкой, массовые операции по фильтру и учёт времени. Bun и TypeScript без зависимостей, навык для ИИ-агентов.',
             en: 'A CLI for GitLab work items over GraphQL: create issues from markdown, edit any field in one line, bulk operations by filter and time tracking. Bun and TypeScript with zero dependencies, plus a skill for AI agents.',
@@ -126,6 +129,7 @@ export const PROJECTS: Project[] = [
     {
         id: 'kiviuly',
         title: 'Kiviuly',
+        image: '/projects/kiviuly.webp',
         wide: true,
         description: {
             ru: 'Свой сервер, который веду сам: больше 20 сервисов в продакшене за Caddy и Docker Compose, общий Postgres, панель деплоя с логами и терминалом, общий UI-кит, файлообменник, звонки на LiveKit и игровые серверы.',
@@ -179,6 +183,7 @@ export const GAMES: Project[] = [
     {
         id: 'fell',
         title: 'FELL',
+        image: '/projects/fell.webp',
         description: {
             ru: 'Сетевой хоррор про город в вечном Тумане: днём выжившие ищут вещи и торгуют, ночью прячутся в Очагах — и не знают, кто из соседей уже перешёл на сторону тьмы. Клиент на Godot, сервер и правила на Rust.',
             en: 'A multiplayer horror set in a town under endless Fog: by day survivors scavenge and trade, by night they hide in Hearths — never knowing which neighbour has already sided with the dark. Godot client, Rust server and rules.',
@@ -206,6 +211,7 @@ export const GAMES: Project[] = [
     {
         id: 'ride-or-die',
         title: 'RIDE OR DIE',
+        image: '/projects/ride-or-die.webp',
         description: {
             ru: 'Сатира на курьерство в зомби-апокалипсисе: панк на электросамокате сбивает зомби, прыгает с бордюров и довозит суп до домофона, пока тот не остыл. Своя физика самоката, Godot и Rust.',
             en: 'A courier satire set in a zombie apocalypse: a punk on an e-scooter runs over zombies, jumps kerbs and gets the soup to the door before it goes cold. Custom scooter physics, Godot and Rust.',
