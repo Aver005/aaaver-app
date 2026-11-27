@@ -45,6 +45,7 @@ const ru = {
         pairNote: 'один агент — два языка',
         visitSite: 'Открыть проект',
         visitRepo: 'Репозиторий проекта',
+        trailer: 'Трейлер',
     },
     games: {
         title: 'Игры',
@@ -257,6 +258,7 @@ const en: typeof ru = {
         pairNote: 'one agent — two languages',
         visitSite: 'Open the project',
         visitRepo: 'Project repository',
+        trailer: 'Trailer',
     },
     games: {
         title: 'Games',

@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import { useI18n } from '@/shared/i18n'
 import { cn } from '@/shared/lib/cn'
 import { projectLink } from '../model/link'
 import type { Project } from '../model/types'
+import { TrailerDialog } from './TrailerDialog'
 
 interface ProjectCardProps {
     project: Project
@@ -11,15 +13,25 @@ interface ProjectCardProps {
 /** Карточка: чёрно-белый снимок, цвет проявляется при наведении */
 export function ProjectCard({ project, liveSites }: ProjectCardProps) {
     const { locale, t } = useI18n()
-    const link = projectLink(project, liveSites)
+    const [watching, setWatching] = useState(false)
+    const trailer = project.trailer
+    // Снимок с трейлером — кнопка, а кнопку нельзя вкладывать в ссылку: такая карточка без ссылки
+    const link = trailer ? null : projectLink(project, liveSites)
     const external = link !== null && !link.url.startsWith('/')
+    const Picture = trailer ? 'button' : 'span'
 
     const body = (
         <>
-            <span
+            <Picture
+                {...(trailer && {
+                    type: 'button' as const,
+                    onClick: () => setWatching(true),
+                    'aria-label': `${project.title}: ${t.projects.trailer}`,
+                })}
                 className={cn(
                     'relative mb-3.5 block aspect-16/10 overflow-hidden rounded-[14px] border border-hair bg-fg/7',
                     project.wide && 'min-[760px]:aspect-16/5',
+                    trailer && 'w-full cursor-pointer p-0 text-left',
                 )}
             >
                 {project.image ? (
@@ -47,7 +59,16 @@ export function ProjectCard({ project, liveSites }: ProjectCardProps) {
                         {project.title}
                     </span>
                 )}
-            </span>
+                {trailer && (
+                    <span className="absolute bottom-3.5 left-3.5 flex items-center gap-2 rounded-full bg-white py-2 pr-3.5 pl-3 text-xs text-[#0a0a0a]">
+                        <span aria-hidden="true">▶</span>
+                        {t.projects.trailer}
+                    </span>
+                )}
+            </Picture>
+            {watching && trailer && (
+                <TrailerDialog title={project.title} trailer={trailer} onClose={() => setWatching(false)} />
+            )}
             <span className="flex items-baseline justify-between text-[clamp(1.5rem,2.3vw,2rem)] leading-[1.2] font-[350] tracking-[-0.02em]">
                 <b className="font-[inherit] group-hover:wave group-focus-visible:wave">{project.title}</b>
                 {link && (

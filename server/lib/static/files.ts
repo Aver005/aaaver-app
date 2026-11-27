@@ -3,7 +3,7 @@ import { join, normalize } from 'node:path'
 /** Правила кэширования; путь — относительно корня раздачи, не всего сайта */
 const CACHE_RULES: Array<[RegExp, string]> = [
     [/^\/assets\//, 'public, max-age=31536000, immutable'], // у vite хэши в именах
-    [/\.(png|jpe?g|webp|svg|ico|woff2?)$/, 'public, max-age=86400'],
+    [/\.(png|jpe?g|webp|svg|ico|woff2?|mp4)$/, 'public, max-age=86400'],
 ]
 
 export function cacheControl(pathname: string): string {

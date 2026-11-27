@@ -15,6 +15,13 @@ export interface Project {
     /** Одна фраза для карточки */
     summary: L10n
     tags: string[]
+    /** Трейлер по клику на снимок: wide — для экранов шире высоты, tall — для вертикальных */
+    trailer?: ProjectTrailer
+}
+
+export interface ProjectTrailer {
+    wide: { video: string; poster: string }
+    tall: { video: string; poster: string }
 }
 
 export interface SiblingPair {

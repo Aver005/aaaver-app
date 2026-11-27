@@ -179,6 +179,10 @@ export const GAMES: Project[] = [
             en: 'An endless block world to survive in together',
         },
         tags: ['Rust', 'Godot', 'Multiplayer'],
+        trailer: {
+            wide: { video: '/projects/minecrap/trailer.mp4', poster: '/projects/minecrap/trailer.webp' },
+            tall: { video: '/projects/minecrap/trailer-vertical.mp4', poster: '/projects/minecrap/trailer-vertical.webp' },
+        },
     },
     {
         id: 'fell',
