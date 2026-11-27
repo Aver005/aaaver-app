@@ -67,6 +67,45 @@ body {
     overflow-x: hidden;
 }
 
+/* Полоса прокрутки в гамме сайта: белая дорожка, чёрный ползунок-капсула; в админке тёмная */
+:root {
+    --sb-track: #fff;
+    --sb-thumb: #0a0a0a;
+}
+
+:root:has(.bg-ink) {
+    --sb-track: var(--color-ink);
+    --sb-thumb: var(--color-paper-faint);
+}
+
+::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--sb-track);
+}
+
+/* рамка цвета дорожки сужает ползунок до 4px; под указателем он толще */
+::-webkit-scrollbar-thumb {
+    background: var(--sb-thumb);
+    border: 4px solid var(--sb-track);
+    border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    border-width: 3px;
+}
+
+/* Firefox псевдоэлементов не знает: ему стандартные свойства */
+@supports not selector(::-webkit-scrollbar) {
+    html {
+        scrollbar-width: thin;
+        scrollbar-color: var(--sb-thumb) var(--sb-track);
+    }
+}
+
 ::selection {
     background: #0a0a0a;
     color: #fff;
@@ -397,6 +436,83 @@ body {
     border-radius: 50%;
     background: var(--bg);
     border: 1.5px solid var(--fg);
+}
+
+/* Кнопка-ножницы «наверх»: только для мыши, сидит бусиной на оси правой линии (правый край текста) */
+.cut-btn {
+    display: none;
+    position: fixed;
+    z-index: 20;
+    left: calc(min(100%, 50% + 664px) - var(--pad) - 24px);
+    bottom: 96px;
+    width: 48px;
+    height: 48px;
+    place-items: center;
+    border: 1px solid rgb(128 128 128 / 0.45);
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .cut-btn {
+        display: grid;
+    }
+}
+
+.scissors {
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+}
+
+.scissors g {
+    transform-origin: 12px 12px;
+    transition: transform 0.15s;
+}
+
+.cut-btn:hover .scissors g:first-child {
+    transform: rotate(16deg);
+}
+
+.cut-btn:hover .scissors g:last-child {
+    transform: rotate(-16deg);
+}
+
+/* пока ножницы летят, в кнопке их нет */
+.cut-btn.cutting .scissors {
+    visibility: hidden;
+}
+
+/* летящие ножницы: белые в режиме разности, поэтому видны на любом тоне секции */
+.cut-fly {
+    position: fixed;
+    z-index: 25;
+    left: 0;
+    top: 0;
+    width: 40px;
+    height: 40px;
+    margin: -20px 0 0 -20px;
+    color: #fff;
+    mix-blend-mode: difference;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* срезанный кусок локона: копия линии на месте окна в момент среза (top ставит скрипт) */
+.cut-fall {
+    position: absolute;
+    z-index: 20;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    pointer-events: none;
+}
+
+.cut-fall polyline {
+    fill: none;
+    stroke-linejoin: round;
 }
 
 /* статус «в сети»: единственное, что живёт без прокрутки, и то только прозрачностью */

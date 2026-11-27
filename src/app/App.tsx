@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router'
 import { I18nProvider, type Locale } from '@/shared/i18n'
 import { ORIGIN, isPrivacyPath, localeFromPath, pagesForPath, type PageMeta } from '@/shared/config/seo'
+import { CutToTop } from '@/features/cut-to-top'
 import { Navbar } from '@/widgets/navbar'
 import { Footer } from '@/widgets/footer'
 import { HomePage } from '@/pages/home'
@@ -61,6 +62,7 @@ function Portfolio() {
                 <>
                     <Navbar />
                     <HomePage />
+                    <CutToTop />
                 </>
             )}
             <Footer />
