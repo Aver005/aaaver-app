@@ -1,1 +1,1 @@
-export { GarlandSwitch } from './ui/GarlandSwitch'
+export { DecorSwitch } from './ui/DecorSwitch'

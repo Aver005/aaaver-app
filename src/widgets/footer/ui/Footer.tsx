@@ -1,4 +1,4 @@
-import { GarlandSwitch } from '@/features/garland-switch'
+import { DecorSwitch } from '@/features/decor-switch'
 import { PRIVACY } from '@/shared/config/seo'
 import { useI18n } from '@/shared/i18n'
 
@@ -14,7 +14,7 @@ export function Footer() {
                     {t.footer.rights} / {t.footer.curls}
                 </p>
                 <nav className="flex flex-wrap gap-x-6 gap-y-2.5">
-                    <GarlandSwitch />
+                    <DecorSwitch />
                     <a href={PRIVACY[locale].path} className="hover:wave">
                         {t.footer.privacy}
                     </a>

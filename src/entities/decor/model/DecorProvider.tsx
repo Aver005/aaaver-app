@@ -6,23 +6,49 @@ import type { DecorTheme, GarlandLook } from './types'
 interface DecorValue {
     /** false — ещё неизвестно, есть ли праздник: бюст ждёт, чтобы не строиться дважды */
     ready: boolean
+    /** что показывать; null и без праздника, и когда посетитель убрал украшения */
     theme: DecorTheme | null
+    /** тема, включённая на сайте, даже если посетитель её скрыл */
+    offered: DecorTheme | null
+    hidden: boolean
+    setHidden: (hidden: boolean) => void
     look: GarlandLook | null
+    /** выбрать вид гирлянды; скрытые украшения при этом возвращаются */
     chooseLook: (id: string) => void
 }
 
-const NONE: DecorValue = { ready: true, theme: null, look: null, chooseLook: () => {} }
+const NONE: DecorValue = {
+    ready: true,
+    theme: null,
+    offered: null,
+    hidden: false,
+    setHidden: () => {},
+    look: null,
+    chooseLook: () => {},
+}
 const DecorContext = createContext<DecorValue>(NONE)
 
 /** дольше этого первый экран тему не ждёт: она наденется, когда приедет */
 const PATIENCE = 800
 const LOOK_KEY = 'decor:garland'
+/** посетитель отказался от украшений; действует и на следующие праздники */
+const HIDDEN_KEY = 'decor:hidden'
 
-function savedLook(): string | null {
+// хранилище бывает закрыто настройками браузера: тогда выбор живёт до закрытия вкладки
+function saved(key: string): string | null {
     try {
-        return localStorage.getItem(LOOK_KEY)
+        return localStorage.getItem(key)
     } catch {
-        return null // хранилище закрыто настройками браузера
+        return null
+    }
+}
+
+function save(key: string, value: string | null) {
+    try {
+        if (value === null) localStorage.removeItem(key)
+        else localStorage.setItem(key, value)
+    } catch {
+        return
     }
 }
 
@@ -36,6 +62,7 @@ async function loadTheme(): Promise<DecorTheme | null> {
 export function DecorProvider({ enabled, children }: { enabled: boolean; children: ReactNode }) {
     const [state, setState] = useState<{ ready: boolean; theme: DecorTheme | null }>({ ready: false, theme: null })
     const [lookId, setLookId] = useState<string | null>(null)
+    const [hidden, setHiddenState] = useState(false)
 
     useEffect(() => {
         if (!enabled) return
@@ -43,7 +70,8 @@ export function DecorProvider({ enabled, children }: { enabled: boolean; childre
         const settle = (theme: DecorTheme | null) => {
             clearTimeout(timer)
             if (cancelled) return
-            setLookId(savedLook())
+            setLookId(saved(LOOK_KEY))
+            setHiddenState(saved(HIDDEN_KEY) !== null)
             setState({ ready: true, theme })
         }
         const timer = setTimeout(settle, PATIENCE, null)
@@ -57,20 +85,26 @@ export function DecorProvider({ enabled, children }: { enabled: boolean; childre
 
     const value = useMemo<DecorValue>(() => {
         if (!enabled) return NONE
-        const looks = state.theme?.garland?.looks
+        const { ready, theme } = state
+        const looks = theme?.garland?.looks
+        const setHidden = (next: boolean) => {
+            setHiddenState(next)
+            save(HIDDEN_KEY, next ? '1' : null)
+        }
         return {
-            ...state,
+            ready,
+            theme: hidden ? null : theme,
+            offered: theme,
+            hidden,
+            setHidden,
             look: looks?.find((look) => look.id === lookId) ?? looks?.[0] ?? null,
             chooseLook: (id) => {
                 setLookId(id)
-                try {
-                    localStorage.setItem(LOOK_KEY, id)
-                } catch {
-                    // выбор проживёт до закрытия вкладки
-                }
+                save(LOOK_KEY, id)
+                setHidden(false)
             },
         }
-    }, [enabled, state, lookId])
+    }, [enabled, state, lookId, hidden])
 
     return <DecorContext.Provider value={value}>{children}</DecorContext.Provider>
 }
