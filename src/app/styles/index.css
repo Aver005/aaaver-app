@@ -157,6 +157,15 @@ body {
     padding-inline: var(--pad);
 }
 
+/* правое поле под отвес, такое же, как слева у секций с нитью */
+@utility plumb {
+    padding-right: calc(var(--pad) + 44px);
+
+    @media (min-width: 900px) {
+        padding-right: calc(var(--pad) + 112px);
+    }
+}
+
 /* в слое components, чтобы утилиты Tailwind могли их перекрыть */
 @layer components {
 /* Большой локон: путь нормирован pathLength=1, рисуется через stroke-dashoffset */

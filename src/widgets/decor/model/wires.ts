@@ -19,7 +19,7 @@ const WIRES: PieceSpec[][] = [
         { select: '#top .spiral svg path' },
         { select: '#top .hero-lines path:first-of-type' },
     ],
-    [{ select: '#top .hero-lines path:last-of-type' }],
+    [{ select: '#top .hero-lines path:nth-of-type(2)' }, { select: '#top .hero-lines path:nth-of-type(3)' }],
     [{ select: '#path .thread [data-seg] > *' }],
     [{ select: '#code .tail line' }, { select: '#code .spiral > svg path', reverse: true }],
     [{ select: '#contact .thread [data-seg] > *' }, { select: '#contact .thread .finale path' }],

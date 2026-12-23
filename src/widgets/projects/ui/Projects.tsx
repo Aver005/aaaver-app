@@ -9,8 +9,7 @@ export function Projects() {
 
     return (
         <section id="projects" className="tone py-[clamp(88px,13vh,168px)]">
-            {/* справа поле под отвес, такое же, как слева у секций с нитью */}
-            <div className="wrap pr-[calc(var(--pad)+44px)] min-[900px]:pr-[calc(var(--pad)+112px)]">
+            <div className="wrap plumb">
                 <h2 className="text-[clamp(2.5rem,6.4vw,5.5rem)] leading-none font-[250] tracking-[-0.04em]">
                     {t.projects.title}
                 </h2>
