@@ -75,3 +75,11 @@ export async function fetchSites(): Promise<string[]> {
     const data = (await res.json()) as { sites?: string[] }
     return data.sites ?? []
 }
+
+/** Какая праздничная тема включена: её имя, `auto` (по датам) или `off` */
+export async function fetchDecorMode(): Promise<string> {
+    const res = await fetch('/api/decor')
+    if (!res.ok) throw new Error(`decor ${res.status}`)
+    const data = (await res.json()) as { mode: string }
+    return data.mode
+}

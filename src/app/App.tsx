@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router'
 import { I18nProvider, type Locale } from '@/shared/i18n'
 import { ORIGIN, isPrivacyPath, localeFromPath, pagesForPath, type PageMeta } from '@/shared/config/seo'
+import { DecorProvider } from '@/entities/decor'
 import { CutToTop } from '@/features/cut-to-top'
 import { Navbar } from '@/widgets/navbar'
 import { Footer } from '@/widgets/footer'
@@ -56,16 +57,18 @@ function Portfolio() {
 
     return (
         <I18nProvider locale={locale}>
-            {isPrivacy ? (
-                <PrivacyPage />
-            ) : (
-                <>
-                    <Navbar />
-                    <HomePage />
-                    <CutToTop />
-                </>
-            )}
-            <Footer />
+            <DecorProvider enabled={!isPrivacy}>
+                {isPrivacy ? (
+                    <PrivacyPage />
+                ) : (
+                    <>
+                        <Navbar />
+                        <HomePage />
+                        <CutToTop />
+                    </>
+                )}
+                <Footer />
+            </DecorProvider>
         </I18nProvider>
     )
 }

@@ -136,6 +136,7 @@ const ru = {
         rights: '© 2026 Артемий Аверьянов',
         curls: 'кудри настоящие',
         top: 'Наверх',
+        garland: 'Вид гирлянды',
     },
     privacy: {
         back: 'На главную',
@@ -348,6 +349,7 @@ const en: typeof ru = {
         rights: '© 2026 Artemiy Averyanov',
         curls: 'the curls are real',
         top: 'Back to top',
+        garland: 'Garland style',
     },
     privacy: {
         back: 'Home',

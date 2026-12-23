@@ -95,6 +95,7 @@ slide-to-send вместо кнопки и honeypot-поле. Плюс лими�
 - [docs/deploy.md](docs/deploy.md) — деплой на VDS, nginx, бэкапы
 - [docs/new-site.md](docs/new-site.md) — чеклист: добавить демку на `/<slug>/`
 - [docs/admin.md](docs/admin.md) — панель управления и вход через SSO
+- [docs/decor.md](docs/decor.md) — праздничные украшения: включить, выключить, сделать новую тему
 - [docs/content.md](docs/content.md) — где менять тексты и проекты
 
 ## Переменные окружения

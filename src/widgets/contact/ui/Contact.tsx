@@ -1,7 +1,8 @@
 import { ContactForm } from '@/features/contact-form'
+import { useDecor } from '@/entities/decor'
 import { useI18n } from '@/shared/i18n'
 import { SITE } from '@/shared/config/site'
-import { Thread } from '@/shared/ui'
+import { Lock, Thread } from '@/shared/ui'
 
 const CHANNELS = [
     { id: 'telegram', label: `Telegram / ${SITE.telegramHandle}`, href: SITE.telegram },
@@ -9,14 +10,15 @@ const CHANNELS = [
     { id: 'github', label: 'GitHub / Aver005', href: SITE.github },
 ] as const
 
-/** Нить слева спускается к форме и завивается в локон под ней */
+/** Нить слева спускается к форме и завивается в локон под ней; в праздник её может закончить украшение темы */
 export function Contact() {
     const { t } = useI18n()
+    const Finale = useDecor().theme?.Finale ?? Lock
 
     return (
         <section id="contact" className="tone">
             <div className="wrap threaded">
-                <Thread curled />
+                <Thread end={<Finale />} />
                 <div className="threaded-body pb-37.5">
                     <h2 className="text-[clamp(2.5rem,6.4vw,5.5rem)] leading-none font-[250] tracking-[-0.04em]">
                         {t.contact.title}

@@ -403,6 +403,15 @@ body {
     stroke-width: 5;
 }
 
+/* ёлка или другой конец нити из темы: рисунок в пикселях, первая точка на оси нити, пол — нижняя грань */
+.thread .finale {
+    height: var(--r);
+}
+
+.thread .finale path {
+    stroke-width: 1.5;
+}
+
 /* линия, которую локон оставляет, раскатываясь по нижней грани */
 .thread .lock line {
     stroke-dasharray: none;

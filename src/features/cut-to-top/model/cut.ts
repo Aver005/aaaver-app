@@ -1,3 +1,11 @@
+import { createSignal } from '@/shared/lib/signal'
+import { drawnParts } from '@/shared/lib/stroke'
+
+/** Локон срезан: высота среза в координатах окна и обёртки линий, которых он коснулся */
+export const cutting = createSignal<{ y: number; boxes: Box[] }>()
+/** Срезанный локон отрастает обратно */
+export const regrown = createSignal<void>()
+
 /** Обёртки линий: по ним срез находит локоны на странице */
 const LOCKS = '.thread, .spiral, .hero-lines, .head svg'
 /** выше этой линии экран занят капсулой навигации */
@@ -33,27 +41,13 @@ function sample(el: SVGGeometryElement): Point[] {
     const css = getComputedStyle(el)
     if (!m || !total || css.visibility === 'hidden') return []
 
-    const dashes = css.strokeDasharray === 'none' ? [] : css.strokeDasharray.split(/[\s,]+/).map(parseFloat)
-    const period = dashes.reduce((sum, d) => sum + d, 0)
-    const offset = parseFloat(css.strokeDashoffset) || 0
-    // штрих задан в долях pathLength, а не в длине пути
-    const unit = (el.pathLength.baseVal || total) / total
-    const drawn = (at: number) => {
-        if (!period) return true
-        let t = (((at * unit + offset) % period) + period) % period
-        for (let i = 0; i < dashes.length; i++) {
-            if (t < dashes[i]) return i % 2 === 0
-            t -= dashes[i]
-        }
-        return false
-    }
-
+    const drawn = drawnParts(css.strokeDasharray, css.strokeDashoffset, el.pathLength.baseVal || total)
     const count = Math.min(600, Math.max(2, Math.ceil((total * Math.hypot(m.a, m.b)) / 3)))
     const points: Point[] = []
     for (let i = 0; i <= count; i++) {
         const at = (total * i) / count
         const p = el.getPointAtLength(at)
-        points.push({ x: m.a * p.x + m.c * p.y + m.e, y: m.b * p.x + m.d * p.y + m.f, on: drawn(at) })
+        points.push({ x: m.a * p.x + m.c * p.y + m.e, y: m.b * p.x + m.d * p.y + m.f, on: drawn(i / count) })
     }
     return points
 }
@@ -138,6 +132,8 @@ export function sever(cut: Cut): () => void {
         return { box, inset, shape }
     })
 
+    cutting.emit({ y: cut.y, boxes: cut.boxes })
+
     // кусок качается на срезе в сторону середины экрана и падает
     const side = cut.x < innerWidth / 2 ? 1 : -1
     piece.style.transformOrigin = `${cut.x}px ${cut.y}px`
@@ -158,6 +154,7 @@ export function sever(cut: Cut): () => void {
         .finished.finally(() => svg.remove())
 
     return () => {
+        regrown.emit()
         for (const { box, inset, shape } of clips) {
             box.style.clipPath = ''
             // срез на экране сейчас и сколько дорисованной линии под ним видно

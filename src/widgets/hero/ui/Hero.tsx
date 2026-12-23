@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { useDecor } from '@/entities/decor'
 import { useI18n } from '@/shared/i18n'
 import { clamp01, useScrollFrame } from '@/shared/lib/scroll'
 import { SpiralPath, Tail } from '@/shared/ui'
@@ -8,6 +9,7 @@ import { HeroLines } from './HeroLines'
 /** Первый экран: на телефоне локон, на широком экране бюст; линия под экраном уходит за левый край и возвращается справа */
 export function Hero() {
     const { t } = useI18n()
+    const Note = useDecor().theme?.HeroNote
     const spiral = useRef<SVGPathElement>(null)
 
     useScrollFrame((viewport) => {
@@ -34,9 +36,15 @@ export function Hero() {
                 <p className="max-w-[min(26em,calc(100%-20px))] text-[clamp(1rem,1.5vw,1.3rem)] text-balance">
                     {t.hero.lede}
                 </p>
-                <p className="lab online mt-6.5 flex items-center gap-2.5">
-                    {t.hero.status}
-                </p>
+                <div className="relative mt-6.5">
+                    <p className="lab online flex items-center gap-2.5">{t.hero.status}</p>
+                    {/* вне потока: строка появляется после загрузки и не должна сдвинуть имя */}
+                    {Note && (
+                        <div className="absolute top-full left-0 pt-1.5 whitespace-nowrap">
+                            <Note />
+                        </div>
+                    )}
+                </div>
                 <HeroHead />
                 <HeroLines />
             </div>

@@ -1,6 +1,5 @@
-import { useRef } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { clamp01, readingLine, useScrollFrame } from '@/shared/lib/scroll'
-import { Lock } from './Lock'
 import { LOOPS } from './paths'
 
 interface Segment {
@@ -11,9 +10,9 @@ interface Segment {
 
 /**
  * Нить по левому краю `.threaded`-секции: отрезок, две петли, отрезок и,
- * если `curled`, локон на конце. Каждый отрезок дорисовывается до линии чтения.
+ * если задан `end`, то, чем нить кончается. Каждый отрезок дорисовывается до линии чтения.
  */
-export function Thread({ curled = false }: { curled?: boolean }) {
+export function Thread({ end }: { end?: ReactNode }) {
     const root = useRef<HTMLDivElement>(null)
     const segments = useRef<Segment[] | null>(null)
 
@@ -43,7 +42,7 @@ export function Thread({ curled = false }: { curled?: boolean }) {
                 <path pathLength={1} d={LOOPS} />
             </svg>
             <Rail />
-            {curled && <Lock />}
+            {end}
         </div>
     )
 }

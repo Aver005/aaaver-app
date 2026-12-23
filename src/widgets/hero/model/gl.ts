@@ -1,4 +1,6 @@
-import { LAGS, type Head } from './head'
+import type { Headwear } from '@/entities/decor'
+import { rgb } from '@/shared/lib/color'
+import { LAGS, WEAR, type Head } from './head'
 
 /**
  * Отрисовка бюста видеокартой (WebGL2). Геометрия и свет те же, что считались на канвасе 2D:
@@ -41,6 +43,9 @@ precision highp float;
 in vec3 vP;
 flat in vec2 vMat;
 uniform vec3 uLight;
+uniform vec3 uTint[4];
+uniform vec3 uDustTint;
+uniform float uDust;
 out vec4 color;
 void main() {
     // плоская нормаль грани из производных положения: тон одинаков по всей грани, как на канвасе
@@ -48,6 +53,14 @@ void main() {
     if (n.z < 0.0) n = -n;
     float lit = max(0.0, dot(n, uLight));
     float m = vMat.x;
+    if (m >= ${WEAR}.0) {
+        float shade = 0.42 + 0.72 * pow(lit, 0.9);
+        // грани, глядящие вверх, засыпает по одной: очередь у каждой своя
+        float turn = 0.72 - n.y * 0.6 + vMat.y * 0.3;
+        float cover = n.y > 0.2 ? smoothstep(turn - 0.05, turn + 0.05, uDust) : 0.0;
+        color = vec4(mix(uTint[int(m) - ${WEAR}] * shade, uDustTint * (0.72 + 0.28 * lit), cover), 1.0);
+        return;
+    }
     // кожа от светло-серого в тени до почти белого на свету, кудри тёмные, пластинки чёрные, белок и блик белые
     float g = m == 0.0 ? 158.0 + 94.0 * pow(lit, 0.9) : m == 1.0 ? 26.0 + 92.0 * pow(lit, 1.4) : m == 2.0 ? 22.0 : 252.0;
     // кончик локона темнеет до цвета линии
@@ -55,9 +68,12 @@ void main() {
     color = vec4(vec3(g), 1.0);
 }`
 
+/** цвет в долях единицы, как его ждёт шейдер */
+const channels = (hex: string) => rgb(hex).map((v) => v / 255)
+
 export interface Renderer {
     /** rot — по четыре числа на ступень отставания: cos и sin поворота, cos и sin наклона */
-    draw(rot: Float32Array, grow: number, view: [number, number, number, number]): void
+    draw(rot: Float32Array, grow: number, view: [number, number, number, number], dust: number): void
     resize(width: number, height: number): void
     dispose(): void
 }
@@ -71,7 +87,13 @@ function shader(gl: WebGL2RenderingContext, type: number, source: string) {
 }
 
 /** null — WebGL2 недоступен; тогда на широком экране остаётся плоский локон */
-export function createRenderer(canvas: HTMLCanvasElement, head: Head, light: number[], pivot: number): Renderer | null {
+export function createRenderer(
+    canvas: HTMLCanvasElement,
+    head: Head,
+    light: number[],
+    pivot: number,
+    headwear?: Headwear,
+): Renderer | null {
     const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true })
     if (!gl) return null
 
@@ -115,17 +137,23 @@ export function createRenderer(canvas: HTMLCanvasElement, head: Head, light: num
     const uRot = gl.getUniformLocation(program, 'uRot')
     const uView = gl.getUniformLocation(program, 'uView')
     const uGrow = gl.getUniformLocation(program, 'uGrow')
+    const uDust = gl.getUniformLocation(program, 'uDust')
     gl.uniform1f(gl.getUniformLocation(program, 'uPivot'), pivot)
     gl.uniform3f(gl.getUniformLocation(program, 'uLight'), light[0], light[1], light[2])
+    if (headwear) {
+        gl.uniform3fv(gl.getUniformLocation(program, 'uTint'), headwear.tints.flatMap(channels))
+        if (headwear.dust) gl.uniform3fv(gl.getUniformLocation(program, 'uDustTint'), channels(headwear.dust.color))
+    }
     gl.enable(gl.DEPTH_TEST)
     gl.clearColor(0, 0, 0, 0)
 
     return {
-        draw(rot, grow, view) {
+        draw(rot, grow, view, dust) {
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
             gl.uniform4fv(uRot, rot)
             gl.uniform4f(uView, view[0], view[1], view[2], view[3])
             gl.uniform1f(uGrow, grow)
+            gl.uniform1f(uDust, dust)
             gl.drawArrays(gl.TRIANGLES, 0, count)
         },
         resize(width, height) {

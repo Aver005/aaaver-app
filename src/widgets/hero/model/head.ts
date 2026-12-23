@@ -5,7 +5,8 @@
  * Единицы условные: голова высотой около 2, x вправо, y вверх, z к зрителю.
  */
 
-export type V3 = [number, number, number]
+import type { Headwear } from '@/entities/decor'
+import { GOLDEN, cross, dot, hull3, mulberry, norm, sub, type V3 } from '@/shared/lib/mesh'
 
 /** ступеней отставания кудрей от головы: 0 держится за голову, LAGS - 1 запаздывает сильнее всех */
 export const LAGS = 24
@@ -17,6 +18,8 @@ export const INK = 2
 /** белок глаза и блик в нём: всегда светлые, тон от света не зависит */
 export const WHITE = 3
 export const SPARK = 4
+/** первый цвет головного убора; следующие идут подряд, номер добавляется к этому */
+export const WEAR = 5
 
 export interface Head {
     /** вершины, xyz подряд */
@@ -28,31 +31,12 @@ export interface Head {
     mat: Uint8Array
     /** когда грань появляется при первом показе, 0…1 */
     born: Float32Array
-    /** насколько грань уходит в чёрный: кончик локона темнеет до цвета линии, в которую переходит */
+    /** насколько грань уходит в чёрный: кончик локона темнеет до цвета линии; у убора — очередь, в которой её засыпает */
     ink: Float32Array
     /** кончик локона и точка чуть раньше на его оси: отсюда и в эту сторону продолжается линия */
     tip: V3
     tipBack: V3
 }
-
-/** детерминированный генератор: голова одинакова при каждой загрузке */
-function mulberry(seed: number) {
-    return () => {
-        seed |= 0
-        seed = (seed + 0x6d2b79f5) | 0
-        let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-    }
-}
-
-const norm = (v: V3): V3 => {
-    const l = Math.hypot(v[0], v[1], v[2]) || 1
-    return [v[0] / l, v[1] / l, v[2] / l]
-}
-const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
-const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 
 /** сглаженный минимум: тела срастаются без шва, k — ширина перехода */
 function smin(a: number, b: number, k: number) {
@@ -118,38 +102,6 @@ function onFace(x: number, y: number, lift: number): V3 {
     return [x, y, z + lift]
 }
 
-/** выпуклая оболочка точек в пространстве: грани тройками номеров, обход против часовой снаружи */
-function hull3(p: V3[]): number[][] {
-    const inside: V3 = [0, 0, 0]
-    for (let i = 0; i < 4; i++) for (let k = 0; k < 3; k++) inside[k] += p[i][k] / 4
-    let faces: number[][] = []
-    const normal = (f: number[]) => cross(sub(p[f[1]], p[f[0]]), sub(p[f[2]], p[f[0]]))
-    for (const f of [
-        [0, 1, 2],
-        [0, 1, 3],
-        [0, 2, 3],
-        [1, 2, 3],
-    ]) {
-        faces.push(dot(normal(f), sub(p[f[0]], inside)) < 0 ? [f[0], f[2], f[1]] : f)
-    }
-    for (let i = 4; i < p.length; i++) {
-        const seen = faces.filter((f) => dot(normal(f), sub(p[i], p[f[0]])) > 1e-10)
-        if (seen.length === 0) continue
-        // рёбра видимых граней; у края видимой области обратного ребра среди них нет
-        const edges = new Set<string>()
-        for (const f of seen) for (let k = 0; k < 3; k++) edges.add(`${f[k]},${f[(k + 1) % 3]}`)
-        faces = faces.filter((f) => !seen.includes(f))
-        for (const f of seen) {
-            for (let k = 0; k < 3; k++) {
-                const a = f[k]
-                const b = f[(k + 1) % 3]
-                if (!edges.has(`${b},${a}`)) faces.push([a, b, i])
-            }
-        }
-    }
-    return faces
-}
-
 /** опорные точки лица (x, y); при x > 0 точка ставится с обеих сторон */
 const FACE_POINTS: [number, number][] = [
     // нос: переносица, спинка, кончик, под носом, бока и крылья
@@ -164,7 +116,6 @@ const FACE_POINTS: [number, number][] = [
     [0.2, -0.51], [0, -0.46], [0, -0.575], [0, -0.67], [0, -0.98], [0.17, -0.9], [0.4, -0.64], [0.56, -0.38],
 ]
 
-const GOLDEN = Math.PI * (3 - Math.sqrt(5))
 const PHI = (1 + Math.sqrt(5)) / 2
 /** икосаэдр: из него делается каждый комок кудрей */
 const ICO_V: V3[] = (
@@ -199,7 +150,7 @@ function pushOut(p: V3) {
     p[2] /= q
 }
 
-export function makeHead(seed = 11): Head {
+export function makeHead(headwear?: Headwear, seed = 11): Head {
     const rand = mulberry(seed)
     const verts: number[] = []
     const lag: number[] = []
@@ -457,6 +408,24 @@ export function makeHead(seed = 11): Head {
         dark: Math.pow(Math.max(0, (t - 0.55) / 0.45), 1.5),
     }))
     const tipAt = mainAxis.points.length - 1
+
+    if (headwear) {
+        // волосы под убором приминаются, иначе пряди проткнут его насквозь
+        const pressed = new Set<number>()
+        mat.forEach((material, t) => {
+            if (material === HAIR) for (let k = 0; k < 3; k++) pressed.add(tris[t * 3 + k])
+        })
+        for (const v of pressed) {
+            const p = headwear.press([verts[v * 3], verts[v * 3 + 1], verts[v * 3 + 2]])
+            for (let k = 0; k < 3; k++) verts[v * 3 + k] = p[k]
+        }
+        headwear.build({
+            vert: (p, lagging = 0) => vert(p, Math.round(lagging * (LAGS - 1))),
+            tri: (a, b, c, tint, at, from) => tri(a, b, c, WEAR + tint, at, from, rand()),
+            rand,
+        })
+    }
+
 
     return {
         verts: Float32Array.from(verts),

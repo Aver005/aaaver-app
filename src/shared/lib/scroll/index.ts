@@ -38,10 +38,15 @@ function subscribe(frame: Frame): () => void {
 
 export const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v)
 
+/** Плавный ход доли 0…1: без рывка в начале и в конце */
+export const smooth = (t: number) => t * t * (3 - 2 * t)
+
+/** Сколько пикселей осталось до низа страницы */
+export const restBelow = (viewport: number) => document.documentElement.scrollHeight - viewport - scrollY
+
 /** Линия чтения, до которой дорисовываются линии; у конца страницы опускается к низу окна */
 export function readingLine(viewport: number) {
-    const rest = document.documentElement.scrollHeight - viewport - scrollY
-    return viewport * (0.62 + 0.4 * clamp01(1 - rest / viewport))
+    return viewport * (0.62 + 0.4 * clamp01(1 - restBelow(viewport) / viewport))
 }
 
 /** Кадр по прокрутке. `decorative` — движение формы: при reduced motion не подписывается */

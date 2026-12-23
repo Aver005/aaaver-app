@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useDecor } from '@/entities/decor'
 import { LocaleSwitch } from '@/features/locale-switch'
 import { useI18n } from '@/shared/i18n'
 import { cn } from '@/shared/lib/cn'
@@ -64,7 +65,7 @@ export function Navbar() {
                 )}
             >
                 <a href="#top" aria-label={t.nav.home} className="flex items-center gap-1.75 text-sm font-medium">
-                    <CurlIcon className="text-[17px]" />
+                    <LogoMark />
                     <span>aaaver</span>
                 </a>
                 <nav aria-label={t.nav.sections} className="hidden gap-[clamp(14px,1.8vw,26px)] min-[900px]:flex">
@@ -96,7 +97,7 @@ export function Navbar() {
             >
                 <div className="flex items-center justify-between">
                     <span className="flex items-center gap-1.75 text-sm font-medium">
-                        <CurlIcon className="text-[17px]" />
+                        <LogoMark />
                         aaaver
                     </span>
                     <button
@@ -117,5 +118,16 @@ export function Navbar() {
                 </nav>
             </div>
         </>
+    )
+}
+
+/** Завиток логотипа; тема праздника может что-то на него надеть */
+function LogoMark() {
+    const Mark = useDecor().theme?.LogoMark
+    return (
+        <span className="relative text-[17px]">
+            <CurlIcon />
+            {Mark && <Mark />}
+        </span>
     )
 }

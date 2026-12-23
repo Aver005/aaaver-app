@@ -1,12 +1,11 @@
 import { useRef } from 'react'
-import { clamp01, readingLine, useScrollFrame } from '@/shared/lib/scroll'
+import { clamp01, readingLine, restBelow, smooth, useScrollFrame } from '@/shared/lib/scroll'
 import { SPIRAL } from './paths'
 
 /** центр рисунка локона 400×400 */
 const C = 200
 /** сколько секунд локон раскатывается или сворачивается обратно */
 const ROLL_SECONDS = 1.1
-const ease = (t: number) => t * t * (3 - 2 * t)
 
 /**
  * Локон на конце нити. Дорисовывается до линии чтения, как остальная нить, а когда страница долистана до конца,
@@ -43,7 +42,7 @@ export function Lock() {
         const st = s.current
         const el = svg.current
         if (!el || !elbow.current || !roller.current || !coil.current || !floor.current) return
-        const u = ease(st.rolled)
+        const u = smooth(st.rolled)
         const from = 1 - Math.max(st.drawn, 0)
         // четверть витка от нити до нижней точки стоит на месте
         const a = Math.max(st.bottom, from)
@@ -95,9 +94,8 @@ export function Lock() {
         if (st.total === 0) measure()
         const rect = el.getBoundingClientRect()
         const drawn = clamp01((readingLine(viewport) - rect.top) / rect.height)
-        const rest = document.documentElement.scrollHeight - viewport - scrollY
         // раскатывается только в самом низу страницы и только когда локон дорисован
-        st.goal = rest <= 4 && drawn === 1 ? 1 : 0
+        st.goal = restBelow(viewport) <= 4 && drawn === 1 ? 1 : 0
         // раскатанную линию пересчитываем и без смены прокрутки: ширина блока могла измениться
         if (drawn !== st.drawn || st.rolled > 0) {
             st.drawn = drawn
