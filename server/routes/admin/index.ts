@@ -1,6 +1,7 @@
 import type { BunRequest } from 'bun'
 import { requireDb } from '../../db'
 import { json } from '../../lib/http'
+import { saveDecorForAdmin } from '../decor'
 import {
     createSiteForAdmin,
     deleteSiteForAdmin,
@@ -97,6 +98,9 @@ export const handleAdminSiteDelete = guard<'/api/admin/sites/:slug'>(
  * неоднозначности, который потом отлаживают по частям.
  */
 export const handleAdminReload = guard(() => reloadSitesForAdmin(), { mutation: true })
+
+/** PUT /api/admin/decor — выбрать праздничную тему; читают её все через GET /api/decor */
+export const handleAdminDecor = guard((req) => saveDecorForAdmin(req), { mutation: true })
 
 /** POST /api/admin/logout */
 export async function handleAdminLogout(req: Request): Promise<Response> {

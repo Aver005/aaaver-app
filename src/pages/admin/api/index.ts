@@ -134,6 +134,11 @@ export function reloadSites(): Promise<MutationResult> {
     return mutate('/api/admin/reload', 'POST')
 }
 
+/** Включить праздничную тему: имя, `auto` или `off` */
+export function saveDecorMode(mode: string): Promise<MutationResult> {
+    return mutate('/api/admin/decor', 'PUT', { mode })
+}
+
 export async function logout(): Promise<void> {
     await fetch('/api/admin/logout', { method: 'POST' })
 }

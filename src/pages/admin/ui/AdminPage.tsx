@@ -11,6 +11,7 @@ import {
     type AuthState,
     type SiteFormValues,
 } from '../api'
+import { DecorSection } from './DecorSection'
 import { SiteForm } from './SiteForm'
 import { SitesTable } from './SitesTable'
 
@@ -300,6 +301,7 @@ export function AdminPage() {
     return (
         <Shell>
             <Header email={auth.user.email} onLogout={onLogout} />
+            <DecorSection />
             <SitesSection />
         </Shell>
     )

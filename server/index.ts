@@ -2,6 +2,7 @@ import { config } from './config'
 import { cleanup, dbLastError, dbReady, isConnectionError, DbUnavailableError, pingDb, startDb } from './db'
 import { json } from './lib/http'
 import { resolveChatId } from './lib/telegram'
+import { handleDecor } from './routes/decor'
 import { handleChallenge } from './routes/challenge'
 import { handleContact, retryUndelivered } from './routes/contact'
 import { handleGithubRepos } from './routes/github'
@@ -9,6 +10,7 @@ import { handleSites, handleSitesReload } from './routes/sites'
 import {
     adminEnabled,
     handleAdminCallback,
+    handleAdminDecor,
     handleAdminLogin,
     handleAdminLogout,
     handleAdminMe,
@@ -42,6 +44,7 @@ const server = Bun.serve({
         '/api/challenge': { POST: handleChallenge },
         '/api/contact': { POST: handleContact },
         '/api/github/repos': { GET: handleGithubRepos },
+        '/api/decor': { GET: handleDecor },
         '/api/sites': { GET: handleSites },
         '/api/sites-reload': { POST: handleSitesReload },
 
@@ -53,6 +56,7 @@ const server = Bun.serve({
         '/api/admin/me': { GET: handleAdminMe },
         '/api/admin/sites': { GET: handleAdminSites, POST: handleAdminSiteCreate },
         '/api/admin/sites/:slug': { PATCH: handleAdminSiteUpdate, DELETE: handleAdminSiteDelete },
+        '/api/admin/decor': { PUT: handleAdminDecor },
         '/api/admin/reload': { POST: handleAdminReload },
     },
     fetch(req) {

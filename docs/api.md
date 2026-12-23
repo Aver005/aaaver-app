@@ -95,6 +95,16 @@
 { "sites": ["poopseek", "warcube"] }
 ```
 
+## GET /api/decor
+
+Какая праздничная тема включена: имя темы, `auto` (по датам) или `off`.
+Меняется из панели: `PUT /api/admin/decor` с тем же телом. Подробно —
+в [decor.md](decor.md).
+
+```json
+{ "mode": "auto" }
+```
+
 ## POST /api/sites-reload
 
 Форс-проверка релизов демок, не дожидаясь цикла опроса (сервер
