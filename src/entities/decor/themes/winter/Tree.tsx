@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { useI18n, type Locale } from '@/shared/i18n'
 import { DESKTOP, useMedia } from '@/shared/lib/media'
 import { restBelow, smooth, useScrollFrame } from '@/shared/lib/scroll'
 
@@ -43,6 +44,20 @@ function outline({ axis, turn, at, height, trunk, radius, coils, tip }: Shape) {
     return start + rise + points.map(([x, y]) => `L${x.toFixed(1)} ${y.toFixed(1)}`).join('')
 }
 
+/** Силуэт ёлки с запасом: в саму линию толщиной 1.5px не попасть ни мышью, ни пальцем */
+function silhouette({ turn, at, height, trunk, radius, tip }: Shape) {
+    const base = turn - trunk
+    const top = base - height - tip * 2
+    return [[at, top - 6], [at + radius + 8, base + 8], [at + 14, turn], [at - 14, turn], [at - radius - 8, base + 8]].join(' ')
+}
+
+const HREF = 'https://awards.aaaver.ru/'
+const LABEL: Record<Locale, string> = {
+    ru: 'CURLY AWARDS 2026, итоги года',
+    en: 'CURLY AWARDS 2026, the year in review',
+}
+
+const AREAS = { large: silhouette(LARGE), small: silhouette(SMALL) }
 const PATHS = { large: outline(LARGE), small: outline(SMALL) }
 
 const GROW_SECONDS = 3.4
@@ -50,14 +65,21 @@ const FOLD_SECONDS = 1.2
 /** за сколько пикселей до низа страницы ёлка начинает расти */
 const NEAR = 140
 
-/** Ёлка вместо локона на конце нити: растёт, когда страница долистана, и складывается при прокрутке вверх */
+/**
+ * Ёлка вместо локона на конце нити: растёт, когда страница долистана, и складывается при прокрутке вверх.
+ * Выросшая ёлка — ссылка на итоги года.
+ */
 export function Tree() {
+    const { locale } = useI18n()
+    const area = useRef<SVGPolygonElement>(null)
     const path = useRef<SVGPathElement>(null)
     const s = useRef({ grown: 0, goal: 0, raf: 0, last: 0 })
     const size = useMedia(DESKTOP) ? 'large' : 'small'
 
     const draw = () => {
         if (path.current) path.current.style.strokeDashoffset = String(1 - smooth(s.current.grown))
+        // пока ёлки не видно, её место не должно ловить нажатия
+        if (area.current) area.current.style.pointerEvents = s.current.grown > 0.5 ? 'all' : ''
     }
 
     const step = (now: number) => {
@@ -82,7 +104,11 @@ export function Tree() {
 
     return (
         <svg className="finale">
-            <path ref={path} pathLength={1} d={PATHS[size]} />
+            <a href={HREF} target="_blank" rel="noopener noreferrer" aria-label={LABEL[locale]}>
+                <title>{LABEL[locale]}</title>
+                <polygon ref={area} points={AREAS[size]} />
+                <path ref={path} pathLength={1} d={PATHS[size]} />
+            </a>
         </svg>
     )
 }

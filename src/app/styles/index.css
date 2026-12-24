@@ -419,6 +419,25 @@ body {
 
 .thread .finale path {
     stroke-width: 1.5;
+    transition: stroke-width 0.2s;
+}
+
+.thread .finale a:is(:hover, :focus-visible) path {
+    stroke-width: 2.5;
+}
+
+/* зона нажатия невидима, обводка появляется только при переходе с клавиатуры */
+.thread .finale polygon {
+    fill: none;
+}
+
+.thread .finale a:focus-visible {
+    outline: none;
+}
+
+.thread .finale a:focus-visible polygon {
+    stroke: currentColor;
+    stroke-dasharray: 4 4;
 }
 
 /* линия, которую локон оставляет, раскатываясь по нижней грани */

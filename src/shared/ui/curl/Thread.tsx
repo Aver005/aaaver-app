@@ -11,6 +11,7 @@ interface Segment {
 /**
  * Нить по левому краю `.threaded`-секции: отрезок, две петли, отрезок и,
  * если задан `end`, то, чем нить кончается. Каждый отрезок дорисовывается до линии чтения.
+ * От читалок спрятаны линии, а не вся нить: `end` может быть ссылкой.
  */
 export function Thread({ end }: { end?: ReactNode }) {
     const root = useRef<HTMLDivElement>(null)
@@ -36,9 +37,9 @@ export function Thread({ end }: { end?: ReactNode }) {
     }, true)
 
     return (
-        <div ref={root} className="thread" aria-hidden="true">
+        <div ref={root} className="thread">
             <Rail pre />
-            <svg viewBox="0 0 42 113.1" data-seg="">
+            <svg viewBox="0 0 42 113.1" data-seg="" aria-hidden="true">
                 <path pathLength={1} d={LOOPS} />
             </svg>
             <Rail />
@@ -50,7 +51,7 @@ export function Thread({ end }: { end?: ReactNode }) {
 /** Прямой отрезок тоже векторный: x = 1/42 ширины нити, ровно там, где петли входят и выходят */
 function Rail({ pre = false }: { pre?: boolean }) {
     return (
-        <svg className={pre ? 'rail pre' : 'rail'} data-seg="">
+        <svg className={pre ? 'rail pre' : 'rail'} data-seg="" aria-hidden="true">
             <line pathLength={1} x1="2.381%" x2="2.381%" y1="0" y2="100%" />
         </svg>
     )

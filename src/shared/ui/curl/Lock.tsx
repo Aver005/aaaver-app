@@ -109,7 +109,7 @@ export function Lock() {
 
     const base = `rotate(180 ${C} ${C})`
     return (
-        <svg ref={svg} viewBox="0 0 400 400" className="lock">
+        <svg ref={svg} viewBox="0 0 400 400" className="lock" aria-hidden="true">
             <path ref={elbow} pathLength={1} d={SPIRAL} transform={base} />
             <g ref={roller} transform={base}>
                 <path ref={coil} pathLength={1} d={SPIRAL} />
