@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, type CSSProperties } from 'react'
 import { useI18n, type Locale } from '@/shared/i18n'
 import { DESKTOP, useMedia } from '@/shared/lib/media'
 import { restBelow, smooth, useScrollFrame } from '@/shared/lib/scroll'
@@ -47,8 +47,12 @@ function outline({ axis, turn, at, height, trunk, radius, coils, tip }: Shape) {
 /** Силуэт ёлки с запасом: в саму линию толщиной 1.5px не попасть ни мышью, ни пальцем */
 function silhouette({ turn, at, height, trunk, radius, tip }: Shape) {
     const base = turn - trunk
-    const top = base - height - tip * 2
-    return [[at, top - 6], [at + radius + 8, base + 8], [at + 14, turn], [at - 14, turn], [at - radius - 8, base + 8]].join(' ')
+    const top = base - height - tip * 2 - 6
+    const left = at - radius - 8
+    const points = [[at, top], [at + radius + 8, base + 8], [at + 14, turn], [at - 14, turn], [left, base + 8]]
+    const clip = points.map(([x, y]) => `${x - left}px ${y - top}px`).join(', ')
+    const link: CSSProperties = { left, width: (at - left) * 2, height: turn - top, clipPath: `polygon(${clip})` }
+    return { points: points.join(' '), link }
 }
 
 const HREF = 'https://awards.aaaver.ru/'
@@ -67,11 +71,11 @@ const NEAR = 140
 
 /**
  * Ёлка вместо локона на конце нити: растёт, когда страница долистана, и складывается при прокрутке вверх.
- * Выросшая ёлка — ссылка на итоги года.
+ * Выросшая ёлка — ссылка на итоги года. Ссылка лежит поверх рисунка: Safari не ловит нажатия за рамкой svg.
  */
 export function Tree() {
     const { locale } = useI18n()
-    const area = useRef<SVGPolygonElement>(null)
+    const link = useRef<HTMLAnchorElement>(null)
     const path = useRef<SVGPathElement>(null)
     const s = useRef({ grown: 0, goal: 0, raf: 0, last: 0 })
     const size = useMedia(DESKTOP) ? 'large' : 'small'
@@ -79,7 +83,7 @@ export function Tree() {
     const draw = () => {
         if (path.current) path.current.style.strokeDashoffset = String(1 - smooth(s.current.grown))
         // пока ёлки не видно, её место не должно ловить нажатия
-        if (area.current) area.current.style.pointerEvents = s.current.grown > 0.5 ? 'all' : ''
+        if (link.current) link.current.style.pointerEvents = s.current.grown > 0.5 ? '' : 'none'
     }
 
     const step = (now: number) => {
@@ -103,12 +107,21 @@ export function Tree() {
     }, true)
 
     return (
-        <svg className="finale">
-            <a href={HREF} target="_blank" rel="noopener noreferrer" aria-label={LABEL[locale]}>
-                <title>{LABEL[locale]}</title>
-                <polygon ref={area} points={AREAS[size]} />
+        <>
+            <a
+                ref={link}
+                href={HREF}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={LABEL[locale]}
+                title={LABEL[locale]}
+                className="finale-link"
+                style={AREAS[size].link}
+            />
+            <svg className="finale" aria-hidden="true">
+                <polygon points={AREAS[size].points} />
                 <path ref={path} pathLength={1} d={PATHS[size]} />
-            </a>
-        </svg>
+            </svg>
+        </>
     )
 }
